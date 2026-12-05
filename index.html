@@ -1,113 +1,148 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f172a"><title>Отжимания</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#070b14"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Push200</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0f172a;color:#f1f5f9;font:16px -apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#app{max-width:480px;margin:0 auto;padding:20px}
-h1{font-size:24px;margin:8px 0 16px}h2{font-size:18px;margin:20px 0 8px}
-.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
-label{display:block;margin:14px 0 6px;color:#94a3b8;font-size:14px}
-input{width:100%;padding:14px;font-size:20px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff}
-button{width:100%;padding:16px;font-size:18px;font-weight:600;border:0;border-radius:14px;background:#22c55e;color:#04210f;margin-top:12px}
-button.s{background:#334155;color:#f1f5f9}button.r{background:#ef4444;color:#fff}
-.big{font-size:80px;font-weight:800;text-align:center;line-height:1.1;margin:10px 0}
-.c{text-align:center}.m{color:#94a3b8;font-size:14px}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155;font-size:15px}
-.row:last-child{border:0}.ok{color:#22c55e}.g{display:flex;gap:8px}.g button{font-size:15px;padding:14px 4px}
-</style></head><body><div id="app"></div>
+:root{--g:#22e58b;--c:#38bdf8;--r:#ff5d73}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;min-height:100vh;color:#e8eef8;font:16px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#173a52,#070b14 62%) fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;padding:18px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:6px 0 14px;letter-spacing:-.5px}h1 b{color:var(--g)}
+h2{font-size:13px;margin:22px 0 8px;color:#8ea2bd;text-transform:uppercase;letter-spacing:1px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(12px);border-radius:20px;padding:16px;margin-bottom:12px}
+.m{color:#8ea2bd;font-size:14px}.c{text-align:center}
+label{display:block;margin:14px 0 6px;color:#8ea2bd;font-size:14px}
+input,select,textarea{width:100%;padding:14px;font-size:18px;border-radius:14px;border:1px solid #28364d;background:#0b1322;color:#fff;-webkit-user-select:text;user-select:text}
+button{width:100%;padding:16px;font-size:17px;font-weight:700;border:0;border-radius:16px;color:#04210f;margin-top:10px;background:linear-gradient(135deg,var(--g),var(--c));transition:transform .1s}
+button:active{transform:scale(.97)}button.s{background:#1b2840;color:#e8eef8}button.r{background:#3a1d28;color:#ff9aa9}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-size:28px;color:var(--g)}.stat span{font-size:12px;color:#8ea2bd}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}.row:last-child{border:0}
+.big{font-size:56px;font-weight:800;text-align:center;line-height:1.1}
+.bar{height:10px;border-radius:9px;background:#1b2840;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--c));transition:width .8s}
+.top{display:flex;justify-content:space-between;align-items:center}.top button{width:44px;padding:8px;margin:0}
+.pad{min-height:52vh;display:grid;place-items:center;touch-action:none;margin:10px 0}
+.ring{width:min(78vw,320px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--g) calc(var(--p)*1%),#1a2536 0);box-shadow:0 0 60px rgba(34,229,139,.25);animation:pulse 2.4s infinite}
+.ring>div{width:90%;height:90%;border-radius:50%;background:#0b1220;display:grid;place-items:center;align-content:center}
+.cnt{font-size:110px;font-weight:800;line-height:1}.pop{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.18);color:var(--g)}}
+@keyframes pulse{50%{box-shadow:0 0 90px rgba(56,189,248,.35)}}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.sw input{width:auto;transform:scale(1.5)}
+</style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
-const K='pushup_v1',$=document.getElementById('app');
-let S=JSON.parse(localStorage.getItem(K)||'null'),W=null;
+const K='push200_v2',q=s=>document.querySelector(s),root=q('#app');
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
-const PAT={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,5,6]};
-const fd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const MN=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-const pd=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
-const lbl=s=>{const d=pd(s);return d.getDate()+' '+MN[d.getMonth()]};
-function mkDates(D,N){const a=[],d=new Date();while(a.length<N){const w=d.getDay()||7;if(PAT[D].includes(w))a.push(fd(d));d.setDate(d.getDate()+1)}return a}
-function info(i){
- const D=S.days,week=Math.floor(i/D)+1,a=S.anchor;
- const test=(i%D===D-1)&&(week%3===0||week===S.weeks);
- let E=a.M+(S.target-a.M)*Math.min(1,(week-a.w)/Math.max(1,S.weeks-a.w));
- E=Math.max(E,1);
- const deload=week%4===0&&week<S.weeks&&!test;
- let sets=[];
- if(test){const M=a.M;sets=[{r:Math.max(1,Math.round(M*.4))},{r:Math.max(1,Math.round(M*.5))},{max:1}]}
- else{
-  const r=Math.max(1,Math.round(E*.6*S.adj*(deload?.8:1)));
-  const n=E<15?5:E<30?5:6, cnt=E<4?6:n;
-  for(let k=0;k<cnt;k++)sets.push({r})
- }
- return{week,test,deload,sets,E:Math.round(E)}
+const lb=s=>{const[y,m,d]=s.split('-');return +d+' '+MN[m-1]};
+let R=null,timer=null,lock=null,AC=null;
+function beep(f=880,t=.08){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function unwake(){try{lock&&lock.release()}catch(e){}lock=null}
+document.addEventListener('visibilitychange',()=>{if(R&&document.visibilityState==='visible')wake()});
+function confetti(){const c=q('#cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const P=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*200,v:2+Math.random()*4,s:4+Math.random()*6,a:Math.random()*6,h:Math.random()*360}));let n=0;
+ (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a+=.05)*2;x.fillStyle='hsl('+p.h+',90%,60%)';x.fillRect(p.x,p.y,p.s,p.s)});if(++n<180)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+function plan(){
+ if(S.init)return{test:true,init:true,sets:[{max:1}],rest:0};
+ const M=S.M,c=S.c,rd=v=>Math.max(1,Math.round(v));
+ if(c>=3)return{test:true,sets:[{r:rd(M*.4)},{r:rd(M*.5)},{max:1}],rest:120};
+ const p=[.55,.6,.65][c],a=rd(M*p),b=rd(M*p*.85);
+ return{test:false,sets:[{r:a},{r:a},{r:b},{r:b},{max:1,min:rd(M*.4)}],rest:S.mode==='mass'?120:75};
 }
-function nextIdx(){return S.sess.findIndex(x=>!x.done)}
-function setup(){
- $.innerHTML=`<h1>💪 Отжимания</h1><div class="card"><div class="m">Классические, от пола. Четыре вопроса — и план готов.</div>
- <label>Сколько отжиманий подряд делаешь сейчас?</label><input id="a" type="number" inputmode="numeric" min="0" placeholder="например 12">
- <label>Цель: сколько подряд?</label><input id="b" type="number" inputmode="numeric" min="1" placeholder="например 30">
- <label>Срок (недель, 2–16)</label><input id="c" type="number" inputmode="numeric" value="8">
- <label>Тренировок в неделю (2–5)</label><input id="d" type="number" inputmode="numeric" value="3">
- <button id="go">Составить план</button></div>`;
- go.onclick=()=>{
-  const M=+a.value,T=+b.value,Wk=Math.min(16,Math.max(2,+c.value||8)),D=Math.min(5,Math.max(2,+d.value||3));
-  if(isNaN(M)||a.value===''||!T||T<=M){alert('Проверь числа: цель должна быть больше текущего результата');return}
-  S={start:M,target:T,weeks:Wk,days:D,adj:1,anchor:{M,w:0},sess:mkDates(D,Wk*D).map(d=>({date:d,done:false}))};
-  save();home()}
-}
+function proj(){let M=Math.max(S.M,1),b=0;while(M<S.goal&&b<80){M+=Math.max(1,Math.ceil(M*.1));b++}return Math.ceil(b*4/3)}
+function level(m){return m<5?'Старт':m<15?'Базовый':m<30?'Средний':m<50?'Сильный':'Продвинутый'}
+function nextDate(){const l=S.logs[S.logs.length-1];if(!l)return null;const[y,m,d]=l.d.split('-');const x=new Date(y,m-1,d);x.setDate(x.getDate()+2);return fd(x)}
+function onboarding(){
+ root.innerHTML=`<h1>Push<b>200</b></h1><div class="card"><div class="m">Классические отжимания от пола. Приложение оценит твой уровень, построит план и будет пересчитывать его по результатам.</div>
+ <label>Цель: отжиманий подряд</label><input id="goal" type="number" inputmode="numeric" value="200">
+ <label>Твой максимум сейчас (если не знаешь — оставь пустым)</label><input id="m" type="number" inputmode="numeric" placeholder="пройдём тест">
+ <label>Приоритет</label><select id="mode"><option value="mass">Мышечная масса + количество</option><option value="reps">Количество (выносливость)</option></select>
+ <button data-a="setup">Начать</button></div>`}
 function home(){
- const i=nextIdx();
- if(i<0){$.innerHTML=`<h1>🏆 План выполнен</h1><div class="card">Стартовый результат: ${S.start}. Последний контрольный максимум: ${S.anchor.M}.</div><button id="n">Новый план</button>`;n.onclick=()=>{S=null;save();setup()};return}
- const x=info(i),done=S.sess.filter(s=>s.done).length;
- let list=S.sess.map((s,k)=>{const f=info(k);return`<div class="row"><span>${lbl(s.date)} · нед. ${f.week}${f.test?' · контроль':f.deload?' · легко':''}</span><span class="${s.done?'ok':''}">${s.done?'✓ '+s.res:(f.test?'максимум':f.sets.length+'×'+f.sets[0].r)}</span></div>`}).join('');
- $.innerHTML=`<h1>💪 Отжимания</h1>
- <div class="card"><div class="m">Следующая · ${lbl(S.sess[i].date)} · неделя ${x.week} из ${S.weeks}</div>
- <div class="big">${x.test?'MAX':x.sets.length+'×'+x.sets[0].r}</div>
- <div class="c m">${x.test?'контрольная: разминка + максимум':x.deload?'облегчённая неделя':'подходов × повторений, отдых 90 сек'}</div>
- <button id="st">Начать тренировку</button></div>
- <div class="card"><div class="m">Выполнено ${done} из ${S.sess.length} · цель ${S.target} подряд · сейчас ${S.anchor.M}</div></div>
- <h2>План</h2><div class="card">${list}</div>
- <button class="s" id="rs">Сбросить и начать заново</button>`;
- st.onclick=()=>work(i);
- rs.onclick=()=>{if(confirm('Удалить план и прогресс?')){S=null;save();setup()}}
-}
-function work(i){
- const x=info(i);W={i,x,k:0,total:0,t:null};step()
-}
-function step(){
- const{x,k}=W;clearInterval(W.t);
- if(k>=x.sets.length)return fin();
- const s=x.sets[k];
- $.innerHTML=`<div class="m c">Подход ${k+1} из ${x.sets.length}</div>
- <div class="big">${s.max?'MAX':s.r}</div><div class="c m">${s.max?'Сделай максимум с хорошей техникой, затем введи число':'повторений'}</div>
- ${s.max?'<label>Сколько получилось?</label><input id="v" type="number" inputmode="numeric">':''}
- <button id="ok">${s.max?'Записать':'Сделал(а)'}</button>
- ${s.max?'':'<button class="s" id="oth">Сделал(а) меньше</button>'}
- <div class="c m" style="margin-top:16px">Боль в суставах — остановись.</div>
- <button class="s" id="ex">Выйти</button>`;
- ok.onclick=()=>{let n=s.r;if(s.max){n=+v.value;if(!n&&n!==0||v.value===''){alert('Введи число');return}}W.total+=n;if(s.max)W.max=n;rest()};
- if(!s.max)oth.onclick=()=>{const n=prompt('Сколько получилось?');if(n===null||n==='')return;W.total+=Math.max(0,+n);W.low=1;rest()};
- ex.onclick=()=>{clearInterval(W.t);home()}
-}
-function rest(){
- W.k++;if(W.k>=W.x.sets.length)return fin();
- let t=90;
- const draw=()=>{$.innerHTML=`<div class="m c">Отдых</div><div class="big">${t}</div><div class="c m">Следующий подход: ${W.x.sets[W.k].max?'MAX':W.x.sets[W.k].r+' повт.'}</div><button id="sk">Пропустить</button>`;sk.onclick=()=>{clearInterval(W.t);step()}};
- draw();W.t=setInterval(()=>{t--;if(t<=0){clearInterval(W.t);if(navigator.vibrate)navigator.vibrate([300,100,300]);step()}else draw()},1000)
-}
-function fin(){
- $.innerHTML=`<h1>Готово!</h1><div class="card c">Всего отжиманий: <b>${W.total}</b>${W.x.test?`<br>Максимум: <b>${W.max}</b>`:''}</div>
- <div class="c m">Как было?</div><div class="g"><button id="e" class="s">Легко</button><button id="n" class="s">Нормально</button><button id="h" class="s">Тяжело</button></div>`;
- const done=f=>{
-  const s=S.sess[W.i];s.done=true;s.res=W.x.test?'max '+W.max:W.total;
-  S.adj=Math.min(1.4,Math.max(.7,S.adj*f));
-  if(W.x.test&&W.max!=null){
-   S.anchor={M:W.max,w:W.x.week};
-   if(W.max>=S.target){alert('Цель достигнута! Новая цель: '+Math.round(W.max*1.25));S.target=Math.round(W.max*1.25)}
-  }
-  save();home()};
- e.onclick=()=>done(1.07);n.onclick=()=>done(1);h.onclick=()=>done(W.low?.88:.92)
-}
-S?home():setup();
+ if(!S)return onboarding();
+ clearInterval(timer);unwake();R=null;
+ const p=plan(),nd=nextDate(),t=fd(),pr=S.init?0:Math.min(100,Math.round(S.M/S.goal*100));
+ const total=S.logs.reduce((a,l)=>a+l.total,0);
+ let title,sub;
+ if(p.init){title='ТЕСТ';sub='Определим стартовый максимум: разомнись и сделай максимум с хорошей техникой'}
+ else if(p.test){title='MAX';sub='Контрольная тренировка: 2 разминочных подхода и максимум'}
+ else{title=p.sets.length+' подходов';sub='Повторения: '+p.sets.slice(0,4).map(s=>s.r).join(' · ')+' · макс. Отдых '+p.rest+' с'}
+ const warn=(nd&&t<nd&&!p.init)?`<div class="m" style="color:#ffb86b;margin-top:8px">Лучше отдохнуть до ${lb(nd)} (≈48 ч между тренировками)</div>`:'';
+ const hist=S.logs.slice(-8).reverse().map(l=>`<div class="row"><span>${lb(l.d)} ${l.t==='test'?'· тест':''}</span><span>${l.t==='test'?'max <b>'+l.max+'</b>':l.sets.join(' · ')+' = <b>'+l.total+'</b>'}</span></div>`).join('')||'<div class="m">Пока пусто</div>';
+ root.innerHTML=`<h1>Push<b>200</b></h1>
+ <div class="card"><div class="m">${S.init?'Уровень не определён':'Следующая · до теста '+(p.test?'0':3-S.c)+' тренир.'}</div><div class="big">${title}</div><div class="c m">${sub}</div>${warn}<button data-a="start">Начать тренировку</button></div>
+ <div class="card"><div class="stat"><div><b>${S.M}</b><span>макс. сейчас</span></div><div><b>${S.goal}</b><span>цель</span></div><div><b>${S.init?'—':'~'+proj()}</b><span>нед. до цели*</span></div></div>
+ <div class="bar"><i style="width:${pr}%"></i></div><div class="m" style="margin-top:6px">${S.init?'':level(S.M)+' · '+pr+'% пути · всего '+total+' повторов'}</div></div>
+ <h2>Рост максимума</h2><div class="card"><canvas id="ch" height="150" style="width:100%"></canvas></div>
+ <h2>История</h2><div class="card">${hist}</div>
+ <h2>Настройки</h2><div class="card">
+ <div class="sw"><span>Счёт носом (тап по экрану)</span><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
+ <div class="sw"><span>Упор на массу (отдых 120 с)</span><input type="checkbox" data-a="mode" ${S.mode==='mass'?'checked':''}></div>
+ <label>Цель</label><input id="goal2" type="number" inputmode="numeric" value="${S.goal}"><button class="s" data-a="goal">Сохранить цель</button>
+ <button class="s" data-a="backup">Резервная копия / восстановление</button><button class="r" data-a="reset">Сбросить всё</button></div>
+ <div class="m">*Оценка исходит из допущения +10% к максимуму за блок из 4 тренировок; она пересчитывается после каждого теста.</div>`;
+ drawChart()}
+function drawChart(){
+ const c=q('#ch');if(!c)return;const w=c.width=c.clientWidth*2,h=c.height=300,x=c.getContext('2d');
+ const pts=S.tests.map(t=>t.m);if(!pts.length){x.fillStyle='#8ea2bd';x.font='28px sans-serif';x.fillText('Данные появятся после теста',20,150);return}
+ const mx=Math.max(S.goal,...pts)*1.05,X=i=>30+i*(w-60)/Math.max(1,pts.length-1),Y=v=>h-30-v/mx*(h-60);
+ x.strokeStyle='#38bdf8';x.setLineDash([10,8]);x.beginPath();x.moveTo(0,Y(S.goal));x.lineTo(w,Y(S.goal));x.stroke();x.setLineDash([]);
+ x.strokeStyle='#22e58b';x.lineWidth=5;x.beginPath();pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+ x.fillStyle='#22e58b';x.font='26px sans-serif';pts.forEach((v,i)=>{x.beginPath();x.arc(X(i),Y(v),8,0,7);x.fill();x.fillText(v,X(i)-10,Y(v)-16)})}
+function startSession(){R={p:plan(),k:0,res:[],n:0,last:0};wake();setScreen()}
+function setScreen(){
+ const s=R.p.sets[R.k];if(!s)return finish();R.n=0;
+ const title=s.max?(R.p.test?'Максимум':'Последний подход'):('Подход '+(R.k+1)+' из '+R.p.sets.length);
+ const hint=s.max?(R.p.test?'Отжимайся до техничного отказа, затем «Стоп»':'Сколько сможешь с чистой техникой (минимум '+(s.min||1)+')'):'Цель: '+s.r+' повт.';
+ root.innerHTML=`<div class="top"><div><b>${title}</b><div class="m">${hint}</div></div><button class="s" data-a="quit">✕</button></div>
+ <div class="pad" id="pad"><div class="ring" id="ring" style="--p:0"><div><div class="cnt" id="cnt">0</div><div class="m">${S.nose?'касайся экрана носом':'отмечай кнопками'}</div></div></div></div>
+ <div class="g2"><button class="s" data-a="undo">−1</button><button class="s" data-a="plus">+1</button></div>
+ <button data-a="done">${s.max?'Стоп — записать':'Готово'}</button>
+ ${S.mode==='mass'?'<div class="m c" style="margin-top:10px">Опускайся 2–3 секунды, грудь почти до пола</div>':''}`;
+ const pad=q('#pad');if(S.nose)pad.addEventListener('pointerdown',e=>{e.preventDefault();hit()})}
+function upd(){const s=R.p.sets[R.k],cn=q('#cnt');if(!cn)return;cn.textContent=R.n;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop');
+ q('#ring').style.setProperty('--p',s.max?Math.min(100,R.n/Math.max(1,S.M||R.n||1)*100):Math.min(100,R.n/s.r*100))}
+function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),300)}}
+function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();if(R.p.rest)rest();else setScreen()}
+function rest(){let t=R.p.rest;const nx=R.p.sets[R.k];
+ const draw=()=>{root.innerHTML=`<div class="c m" style="margin-top:30px">Отдых</div><div class="pad"><div class="ring" style="--p:${t/R.p.rest*100}"><div><div class="cnt">${t}</div><div class="m">дальше: ${nx.max?'максимум':nx.r+' повт.'}</div></div></div></div><div class="g2"><button class="s" data-a="plus30">+30 с</button><button data-a="skip">Готов</button></div>`};
+ R.add=()=>{t+=30;draw()};draw();clearInterval(timer);
+ timer=setInterval(()=>{t--;if(t<=3&&t>0)beep(700);if(t<=0){clearInterval(timer);beep(1200,.3);setScreen()}else draw()},1000)}
+function finish(){
+ clearInterval(timer);unwake();const sets=R.res,total=sets.reduce((a,b)=>a+b,0),test=R.p.test,last=sets[sets.length-1];
+ let msg='',rec=false;
+ if(test){const prev=S.M;S.M=last;S.tests.push({d:fd(),m:last});S.logs.push({d:fd(),t:'test',sets,total,max:last});S.c=0;rec=last>prev;
+  if(S.init){S.init=false;S.base=last;msg='Стартовый уровень: '+last+' — «'+level(last)+'». План построен.'}
+  else msg=last>prev?'Новый рекорд: '+last+' (+'+(last-prev)+')':last===prev?'Результат без изменений — план пересчитан':'Ниже прошлого — план скорректирован под текущую форму';
+  if(last>=S.goal)msg='ЦЕЛЬ ДОСТИГНУТА: '+last+'! Поставь новую цель в настройках.'}
+ else{S.logs.push({d:fd(),t:'train',sets,total});S.c++;msg='Тренировка засчитана. Следующий отдых: ≈48 ч.'}
+ save();
+ root.innerHTML=`<h1>Готово 🔥</h1><div class="card c"><div class="m">Всего повторений</div><div class="big">${total}</div><div class="m">${sets.join(' · ')}</div><div style="margin-top:12px">${msg}</div></div><button data-a="home">Отлично</button>`;
+ if(test||total>0){beep(1000,.3);confetti()}}
+function backup(){root.innerHTML=`<h1>Копия данных</h1><div class="card"><div class="m">Скопируй текст и сохрани в заметках. Для восстановления вставь его в поле ниже. Данные хранятся только в браузере и могут пропасть, если очистить данные сайта.</div>
+ <label>Твои данные</label><textarea id="bk" rows="6">${JSON.stringify(S)}</textarea><button data-a="copy">Копировать</button>
+ <label>Восстановить из текста</label><textarea id="rs" rows="4"></textarea><button class="s" data-a="restore">Восстановить</button></div><button class="s" data-a="home">Назад</button>`}
+const A={
+ setup(){const m=+q('#m').value||0;S={v:2,goal:+q('#goal').value||200,mode:q('#mode').value,nose:true,M:m,base:m,c:0,init:!m,tests:m?[{d:fd(),m}]:[],logs:[]};save();try{navigator.storage.persist()}catch(e){}home()},
+ start:startSession,home,backup,
+ quit(){if(confirm('Прервать тренировку? Результат не сохранится.'))home()},
+ plus(){if(R){R.n++;upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose)beep(1100,.2)}},
+ undo(){if(R&&R.n>0){R.n--;upd()}},
+ done(){const s=R.p.sets[R.k];let v=R.n;if(!S.nose&&!s.max&&v===0)v=s.r;endSet(v)},
+ skip(){clearInterval(timer);setScreen()},plus30(){R.add()},
+ nose(e){S.nose=e.checked;save()},mode(e){S.mode=e.checked?'mass':'reps';save()},
+ goal(){S.goal=+q('#goal2').value||S.goal;save();home()},
+ reset(){if(confirm('Удалить весь прогресс?')){S=null;localStorage.removeItem(K);onboarding()}},
+ copy(){const t=q('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}alert('Скопировано')},
+ restore(){try{const d=JSON.parse(q('#rs').value);if(!d.logs||!d.tests)throw 0;S=d;save();home()}catch(e){alert('Неверный формат')}}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]){if(el.type==='checkbox')A[el.dataset.a](el);else A[el.dataset.a]()}});
+home();
 </script></body></html>
