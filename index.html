@@ -3,6 +3,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070b14"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Push200</title>
+<meta name="apple-mobile-web-app-title" content="Push200">
+<meta name="application-name" content="Push200">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" id="ati"><link rel="icon" id="fav"><link rel="manifest" id="mf">
+<script>
+(function(){
+function ic(n){var c=document.createElement('canvas');c.width=c.height=n;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,n,n);
+g.addColorStop(0,'#070e1c');g.addColorStop(1,'#12476a');x.fillStyle=g;x.fillRect(0,0,n,n);
+x.shadowColor='#22e58b';x.shadowBlur=n*.06;x.strokeStyle='#22e58b';x.lineWidth=n*.04;x.beginPath();x.arc(n/2,n/2,n*.36,0,7);x.stroke();x.shadowBlur=0;
+x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='800 '+n*.28+'px -apple-system,Arial,sans-serif';x.fillText('200',n/2,n*.5);
+x.fillStyle='#22e58b';x.font='800 '+n*.1+'px -apple-system,Arial,sans-serif';x.fillText('PUSH',n/2,n*.7);
+x.strokeStyle='#38bdf8';x.lineCap='round';x.lineWidth=n*.03;x.beginPath();x.moveTo(n*.35,n*.27);x.lineTo(n*.65,n*.24);x.stroke();
+x.fillStyle='#38bdf8';x.beginPath();x.arc(n*.66,n*.215,n*.035,0,7);x.fill();return c.toDataURL('image/png')}
+var i180=ic(180),i512=ic(512),p=location.pathname.replace(/[^\/]*$/,'');
+document.getElementById('ati').href=i180;document.getElementById('fav').href=i180;
+var m={name:"Push200",short_name:"Push200",description:"Тренер отжиманий",start_url:p,scope:p,display:"standalone",orientation:"portrait",background_color:"#070b14",theme_color:"#070b14",lang:"ru",icons:[{src:i512,sizes:"512x512",type:"image/png",purpose:"any"},{src:i512,sizes:"512x512",type:"image/png",purpose:"maskable"}]};
+document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));})();
+</script>
 <style>
 :root{--g:#22e58b;--c:#38bdf8;--r:#ff5d73}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
