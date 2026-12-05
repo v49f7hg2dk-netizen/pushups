@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a"><title>Отжимания</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f172a;color:#f1f5f9;font:16px -apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:8px 0 16px}h2{font-size:18px;margin:20px 0 8px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;margin:14px 0 6px;color:#94a3b8;font-size:14px}
+input{width:100%;padding:14px;font-size:20px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff}
+button{width:100%;padding:16px;font-size:18px;font-weight:600;border:0;border-radius:14px;background:#22c55e;color:#04210f;margin-top:12px}
+button.s{background:#334155;color:#f1f5f9}button.r{background:#ef4444;color:#fff}
+.big{font-size:80px;font-weight:800;text-align:center;line-height:1.1;margin:10px 0}
+.c{text-align:center}.m{color:#94a3b8;font-size:14px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155;font-size:15px}
+.row:last-child{border:0}.ok{color:#22c55e}.g{display:flex;gap:8px}.g button{font-size:15px;padding:14px 4px}
+</style></head><body><div id="app"></div>
+<script>
+const K='pushup_v1',$=document.getElementById('app');
+let S=JSON.parse(localStorage.getItem(K)||'null'),W=null;
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const PAT={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,5,6]};
+const fd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MN=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const pd=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
+const lbl=s=>{const d=pd(s);return d.getDate()+' '+MN[d.getMonth()]};
+function mkDates(D,N){const a=[],d=new Date();while(a.length<N){const w=d.getDay()||7;if(PAT[D].includes(w))a.push(fd(d));d.setDate(d.getDate()+1)}return a}
+function info(i){
+ const D=S.days,week=Math.floor(i/D)+1,a=S.anchor;
+ const test=(i%D===D-1)&&(week%3===0||week===S.weeks);
+ let E=a.M+(S.target-a.M)*Math.min(1,(week-a.w)/Math.max(1,S.weeks-a.w));
+ E=Math.max(E,1);
+ const deload=week%4===0&&week<S.weeks&&!test;
+ let sets=[];
+ if(test){const M=a.M;sets=[{r:Math.max(1,Math.round(M*.4))},{r:Math.max(1,Math.round(M*.5))},{max:1}]}
+ else{
+  const r=Math.max(1,Math.round(E*.6*S.adj*(deload?.8:1)));
+  const n=E<15?5:E<30?5:6, cnt=E<4?6:n;
+  for(let k=0;k<cnt;k++)sets.push({r})
+ }
+ return{week,test,deload,sets,E:Math.round(E)}
+}
+function nextIdx(){return S.sess.findIndex(x=>!x.done)}
+function setup(){
+ $.innerHTML=`<h1>💪 Отжимания</h1><div class="card"><div class="m">Классические, от пола. Четыре вопроса — и план готов.</div>
+ <label>Сколько отжиманий подряд делаешь сейчас?</label><input id="a" type="number" inputmode="numeric" min="0" placeholder="например 12">
+ <label>Цель: сколько подряд?</label><input id="b" type="number" inputmode="numeric" min="1" placeholder="например 30">
+ <label>Срок (недель, 2–16)</label><input id="c" type="number" inputmode="numeric" value="8">
+ <label>Тренировок в неделю (2–5)</label><input id="d" type="number" inputmode="numeric" value="3">
+ <button id="go">Составить план</button></div>`;
+ go.onclick=()=>{
+  const M=+a.value,T=+b.value,Wk=Math.min(16,Math.max(2,+c.value||8)),D=Math.min(5,Math.max(2,+d.value||3));
+  if(isNaN(M)||a.value===''||!T||T<=M){alert('Проверь числа: цель должна быть больше текущего результата');return}
+  S={start:M,target:T,weeks:Wk,days:D,adj:1,anchor:{M,w:0},sess:mkDates(D,Wk*D).map(d=>({date:d,done:false}))};
+  save();home()}
+}
+function home(){
+ const i=nextIdx();
+ if(i<0){$.innerHTML=`<h1>🏆 План выполнен</h1><div class="card">Стартовый результат: ${S.start}. Последний контрольный максимум: ${S.anchor.M}.</div><button id="n">Новый план</button>`;n.onclick=()=>{S=null;save();setup()};return}
+ const x=info(i),done=S.sess.filter(s=>s.done).length;
+ let list=S.sess.map((s,k)=>{const f=info(k);return`<div class="row"><span>${lbl(s.date)} · нед. ${f.week}${f.test?' · контроль':f.deload?' · легко':''}</span><span class="${s.done?'ok':''}">${s.done?'✓ '+s.res:(f.test?'максимум':f.sets.length+'×'+f.sets[0].r)}</span></div>`}).join('');
+ $.innerHTML=`<h1>💪 Отжимания</h1>
+ <div class="card"><div class="m">Следующая · ${lbl(S.sess[i].date)} · неделя ${x.week} из ${S.weeks}</div>
+ <div class="big">${x.test?'MAX':x.sets.length+'×'+x.sets[0].r}</div>
+ <div class="c m">${x.test?'контрольная: разминка + максимум':x.deload?'облегчённая неделя':'подходов × повторений, отдых 90 сек'}</div>
+ <button id="st">Начать тренировку</button></div>
+ <div class="card"><div class="m">Выполнено ${done} из ${S.sess.length} · цель ${S.target} подряд · сейчас ${S.anchor.M}</div></div>
+ <h2>План</h2><div class="card">${list}</div>
+ <button class="s" id="rs">Сбросить и начать заново</button>`;
+ st.onclick=()=>work(i);
+ rs.onclick=()=>{if(confirm('Удалить план и прогресс?')){S=null;save();setup()}}
+}
+function work(i){
+ const x=info(i);W={i,x,k:0,total:0,t:null};step()
+}
+function step(){
+ const{x,k}=W;clearInterval(W.t);
+ if(k>=x.sets.length)return fin();
+ const s=x.sets[k];
+ $.innerHTML=`<div class="m c">Подход ${k+1} из ${x.sets.length}</div>
+ <div class="big">${s.max?'MAX':s.r}</div><div class="c m">${s.max?'Сделай максимум с хорошей техникой, затем введи число':'повторений'}</div>
+ ${s.max?'<label>Сколько получилось?</label><input id="v" type="number" inputmode="numeric">':''}
+ <button id="ok">${s.max?'Записать':'Сделал(а)'}</button>
+ ${s.max?'':'<button class="s" id="oth">Сделал(а) меньше</button>'}
+ <div class="c m" style="margin-top:16px">Боль в суставах — остановись.</div>
+ <button class="s" id="ex">Выйти</button>`;
+ ok.onclick=()=>{let n=s.r;if(s.max){n=+v.value;if(!n&&n!==0||v.value===''){alert('Введи число');return}}W.total+=n;if(s.max)W.max=n;rest()};
+ if(!s.max)oth.onclick=()=>{const n=prompt('Сколько получилось?');if(n===null||n==='')return;W.total+=Math.max(0,+n);W.low=1;rest()};
+ ex.onclick=()=>{clearInterval(W.t);home()}
+}
+function rest(){
+ W.k++;if(W.k>=W.x.sets.length)return fin();
+ let t=90;
+ const draw=()=>{$.innerHTML=`<div class="m c">Отдых</div><div class="big">${t}</div><div class="c m">Следующий подход: ${W.x.sets[W.k].max?'MAX':W.x.sets[W.k].r+' повт.'}</div><button id="sk">Пропустить</button>`;sk.onclick=()=>{clearInterval(W.t);step()}};
+ draw();W.t=setInterval(()=>{t--;if(t<=0){clearInterval(W.t);if(navigator.vibrate)navigator.vibrate([300,100,300]);step()}else draw()},1000)
+}
+function fin(){
+ $.innerHTML=`<h1>Готово!</h1><div class="card c">Всего отжиманий: <b>${W.total}</b>${W.x.test?`<br>Максимум: <b>${W.max}</b>`:''}</div>
+ <div class="c m">Как было?</div><div class="g"><button id="e" class="s">Легко</button><button id="n" class="s">Нормально</button><button id="h" class="s">Тяжело</button></div>`;
+ const done=f=>{
+  const s=S.sess[W.i];s.done=true;s.res=W.x.test?'max '+W.max:W.total;
+  S.adj=Math.min(1.4,Math.max(.7,S.adj*f));
+  if(W.x.test&&W.max!=null){
+   S.anchor={M:W.max,w:W.x.week};
+   if(W.max>=S.target){alert('Цель достигнута! Новая цель: '+Math.round(W.max*1.25));S.target=Math.round(W.max*1.25)}
+  }
+  save();home()};
+ e.onclick=()=>done(1.07);n.onclick=()=>done(1);h.onclick=()=>done(W.low?.88:.92)
+}
+S?home():setup();
+</script></body></html>
