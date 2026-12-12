@@ -25,7 +25,7 @@ background:radial-gradient(700px 420px at 85% -5%,rgba(198,255,61,.12),transpare
 padding:env(safe-area-inset-top) 0 0}
 #app{max-width:480px;margin:0 auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom))}
 #app.run{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-#app.run .v{animation:enter .4s cubic-bezier(.2,.8,.2,1) both}
+#app.run .v{animation:enter .4s cubic-bezier(.2,.8,.2,1) backwards}
 #app:not(.run) .v>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 #app:not(.run) .v>*:nth-child(2){animation-delay:.06s}
 #app:not(.run) .v>*:nth-child(3){animation-delay:.12s}
@@ -110,20 +110,22 @@ nav button.on{color:var(--g)}nav svg{width:26px;height:26px;fill:none;stroke:cur
 @keyframes pop{40%{transform:scale(1.16)}}
 svg.fig{width:100%;height:auto;display:block;border-radius:16px;background:rgba(255,255,255,.03)}
 .fig .fl{stroke:rgba(255,255,255,.22);stroke-width:2}
-.fig .near,.fig .far{fill:none;stroke:#C6FF3D;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-.fig .far{opacity:.4}.fig .hd{fill:#C6FF3D}
-.fig .gd{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:4 4;opacity:.45}
-.fig .mk{fill:rgba(198,255,61,.28);animation:mkp 1.6s ease-in-out infinite}
-@keyframes mkp{50%{r:13;opacity:.45}}
+.fig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .pn{stroke:#C6FF3D}.fig .pf{stroke:#6E9A1C}
+.fig .w13{stroke-width:13}.fig .w10{stroke-width:10}.fig .w8{stroke-width:8}.fig .w7{stroke-width:7.5}.fig .w6{stroke-width:6.5}.fig .w5{stroke-width:5}
+.fig .jn{fill:#C6FF3D}.fig .jf{fill:#6E9A1C}
+.fig .gd{stroke:#fff;stroke-width:1.5;stroke-dasharray:4 4;opacity:.45}
+.fig .mk{fill:rgba(198,255,61,.25);animation:mkp 1.6s ease-in-out infinite}
+@keyframes mkp{50%{r:16;opacity:.4}}
 .cue{margin:12px 4px 4px;padding-left:18px;color:var(--t2);font-size:14px}.cue li{margin:4px 0}
 @keyframes enter{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
 @keyframes figin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .v.leave{opacity:0;transform:scale(.96);transition:opacity .32s,transform .32s}
 .v.leave .rg{transform:scale(.25);transition:transform .32s}
-.figc{animation:figin .5s .1s cubic-bezier(.3,1.4,.5,1) both}
+.figc{animation:figin .5s .1s cubic-bezier(.3,1.4,.5,1) backwards}
 #app.run .rg{width:min(66vw,280px)}
-.mf svg{max-height:120px}
-.hfig{margin:12px 0 2px;max-width:280px}
+.mf svg{max-height:150px}
+.hfig{margin:14px 0 4px}
 svg.road{width:100%;height:auto;display:block}
 .rd0{fill:none;stroke:rgba(255,255,255,.07);stroke-width:26;stroke-linecap:round}
 .rd1{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2;stroke-dasharray:5 7}
@@ -139,6 +141,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
+const VER='v9';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -208,19 +211,30 @@ const ease=u=>(1-Math.cos(Math.PI*u))/2;
 const lerpP=(a,b,u)=>{const o={};for(const k in a){o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*u):a[k]}return o};
 function drawFig(P){
  const L=(a,b)=>'M'+a[0]+','+a[1]+'L'+b[0]+','+b[1];
- q('#fr').setAttribute('d',(P.e2?L(P.s,P.e2)+L(P.e2,P.w2):'')+(P.k2?L(P.p,P.k2)+L(P.k2,P.f2):''));
- q('#nr').setAttribute('d',L(P.s,P.p)+L(P.p,P.k)+L(P.k,P.f)+(P.e?L(P.s,P.e)+L(P.e,P.w):''));
- const h=q('#hd');h.setAttribute('cx',P.h[0]);h.setAttribute('cy',P.h[1]);
+ const D=(id,a,b)=>q('#'+id).setAttribute('d',a&&b?L(a,b):'');
+ const C=(id,pt,r)=>{const e=q('#'+id);if(pt){e.setAttribute('cx',pt[0]);e.setAttribute('cy',pt[1]);e.setAttribute('r',r)}else e.setAttribute('r',0)};
+ D('fa1',P.e2&&P.s,P.e2);D('fa2',P.e2,P.w2);D('fl1',P.k2&&P.p,P.k2);D('fl2',P.k2,P.f2);C('fh',P.w2,4);C('ff',P.f2,5);
+ D('tr',P.s,P.p);D('nl1',P.p,P.k);D('nl2',P.k,P.f);D('na1',P.e&&P.s,P.e);D('na2',P.e,P.w);C('nh',P.w,4);C('nf',P.f,5);
+ D('nk',P.s,P.h);C('hdc',P.h,10);
  const m=q('#mk');m.setAttribute('cx',(P.s[0]+P.p[0])/2);m.setAttribute('cy',(P.s[1]+P.p[1])/2);
  q('#gd').setAttribute('d',P.g?L([P.g[0],P.g[1]],[P.g[2],P.g[3]]):'')}
+function fitView(fr){
+ const s=q('#fig');if(!s)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ fr.forEach(P=>{for(const k in P){const a=P[k];if(k!=='g'&&Array.isArray(a)&&a.length===2){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])}}});
+ x0-=16;x1+=16;y0-=16;y1=Math.max(y1+10,128);
+ let w=x1-x0,h=y1-y0;const AR=2.4;
+ if(w/h<AR){const nw=h*AR;x0-=(nw-w)/2;w=nw}else{const nh=w/AR;y0-=(nh-h)/2;h=nh}
+ s.setAttribute('viewBox',x0.toFixed(1)+' '+y0.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1));
+ const f=q('#flr');f.setAttribute('x1',x0);f.setAttribute('x2',x0+w)}
 function playAnim(fr){
- stopAnim();fr=fr.length===2?[fr[0],fr[1],fr[0]]:fr;const n=fr.length-1,Tt=1.1,H=.35,per=Tt+H,t0=performance.now();
+ stopAnim();fitView(fr);fr=fr.length===2?[fr[0],fr[1],fr[0]]:fr;const n=fr.length-1,Tt=1.1,H=.35,per=Tt+H,t0=performance.now();
  const f=now=>{if(!q('#fig')){AN=0;return}const u=(Math.max(0,now-t0)/1000*SPD)%(n*per),sg=Math.min(n-1,Math.floor(u/per)),r=u-sg*per;
   drawFig(r<H?fr[sg]:lerpP(fr[sg],fr[sg+1],ease((r-H)/Tt)));AN=requestAnimationFrame(f)};
  AN=requestAnimationFrame(f)}
 function repAnim(fr){stopAnim();const t0=performance.now(),D=900;
  const f=now=>{if(!q('#fig')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D),u=k<.5?ease(k*2):ease((1-k)*2);drawFig(lerpP(fr[0],fr[1],u));if(k<1)AN=requestAnimationFrame(f);else{AN=0;drawFig(fr[0])}};
  AN=requestAnimationFrame(f)}
+function chk(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);const u=q('#upd');if(m&&m[1]!==VER&&u)u.style.display='flex'}).catch(()=>{})}
 function go(){const v=q('.v');if(v)v.classList.add('leave');setTimeout(()=>{if(R)setScreen()},v?320:0)}
 function msList(){return[.125,.25,.5,.75,1].map(f=>Math.max(1,Math.round(S.goal*f)))}
 function bestMax(){return Math.max(S.M||0,...S.tests.map(t=>t.m))}
@@ -248,7 +262,7 @@ function drawRoad(){
  requestAnimationFrame(f);
  const nx=ms.find(m=>m>best),cap=q('#roadn');
  if(cap)cap.textContent=nx?'Следующая точка — '+nx+'. Осталось +'+(nx-best)+' к максимуму.':'Все точки зажжены. Цель достигнута!'}
-function figSvg(){return '<svg id="fig" class="fig" viewBox="0 0 240 140"><line class="fl" x1="10" y1="122" x2="230" y2="122"/><path id="gd" class="gd"/><circle id="mk" class="mk" r="9"/><path id="fr" class="far"/><path id="nr" class="near"/><circle id="hd" class="hd" r="9"/></svg>'}
+function figSvg(){return '<svg id="fig" class="fig" viewBox="0 20 240 110"><line id="flr" class="fl" x1="0" y1="123" x2="240" y2="123"/><path id="gd" class="gd"/><circle id="mk" class="mk" r="11"/><path id="fa1" class="pf w7"/><path id="fa2" class="pf w6"/><path id="fl1" class="pf w10"/><path id="fl2" class="pf w8"/><circle id="fh" class="jf" r="0"/><circle id="ff" class="jf" r="0"/><path id="tr" class="pn w13"/><path id="nl1" class="pn w10"/><path id="nl2" class="pn w8"/><path id="na1" class="pn w7"/><path id="na2" class="pn w6"/><circle id="nh" class="jn" r="4"/><circle id="nf" class="jn" r="5"/><path id="nk" class="pn w5"/><circle id="hdc" class="jn" r="10"/></svg>'}
 function dayInfo(ds){
  if(!S.cs)return{type:'rest',n:-1,k:-1,week:0};
  const n=diff(S.cs,ds);if(n<0)return{type:'rest',n,k:-1,week:0};
@@ -300,7 +314,7 @@ function home(){
  const what=inf.type==='abs'?'Пресс':inf.type==='max'?'Контрольный максимум':'Отжимания';
  let st;
  if(doneToday)st=`<div class="stt ok"><i></i><div><b>Сегодня выполнено ✓</b><span>${nx?'Следующая — '+lb(nx):'Отличная работа'}</span></div></div>`;
- else if(due)st=`<div class="stt due"><i></i><div><b>Сегодня: ${what.toLowerCase()} — ещё не выполнено</b><span>День ${inf.k+1} цикла</span></div></div>`;
+ else if(due)st=`<div class="stt due"><i></i><div><b>Сегодня: ${what.toLowerCase()} — ещё не выполнено</b><span>${S.init?'Стартовый тест':'День '+(inf.k+1)+' цикла'}</span></div></div>`;
  else st=`<div class="stt"><i></i><div><b>День отдыха</b><span>${nx?'Следующая — '+lb(nx):'Следующий цикл скоро'}</span></div></div>`;
  let week='';
  if(S.cs&&!S.init){const w=Math.max(0,Math.floor(Math.max(0,diff(S.cs,t))/7)),base=add(S.cs,7*w);
@@ -311,9 +325,10 @@ function home(){
  const btn=doneToday?`<button class="s" style="opacity:.55">Выполнено сегодня ✓</button>`:(active?`<button data-a="start">Начать</button>`:'');
  const wk=S.logs.concat(S.ab.log).filter(l=>(new Date()-new Date(l.d))/864e5<=7).length;
  shell(`<div class="hd"><div class="logo">ОТЖИМАНИЯ</div><div class="m">${lb(t)}</div></div>
+ <div class="stt due" id="upd" data-a="refresh" style="display:none"><i></i><div><b>Доступна новая версия</b><span>Нажми, чтобы обновить</span></div></div>
  ${st}${week?`<div class="wk">${week}</div>`:''}
  <div class="card hero"><span class="tag">${tag}</span><div class="big${sm}">${title}</div><div class="m">${sub}</div><div class="hfig">${figSvg()}</div>${pills?`<div class="pills">${pills}</div>`:''}${extra}${btn}</div>
- <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум отжиманий</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`);playAnim(hf)}
+ <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум отжиманий</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`);playAnim(hf);chk()}
 function prog(){
  const pr=S.init?0:Math.min(100,Math.round(S.M/S.goal*100)),total=S.logs.reduce((a,l)=>a+l.total,0);
  const best=S.logs.reduce((a,l)=>Math.max(a,...l.sets),0);
@@ -325,28 +340,18 @@ function prog(){
  <div class="m" style="margin-top:8px">${S.init?'Нужен стартовый тест':level(S.M)+' · '+pr+'% · ≈'+proj()+' нед. до цели*'}</div></div>
  <div class="stats"><div class="st"><b>${total}</b><span>всего отжиманий</span></div><div class="st"><b>${best}</b><span>лучший подход</span></div></div>
  <h2>Дорога к цели</h2><div class="card"><svg id="road" class="road" viewBox="0 0 300 370"></svg><div class="m c" id="roadn"></div></div>
- <h2>Рост максимума</h2><div class="card"><canvas id="ch" style="width:100%;height:160px"></canvas></div>
  <h2>История отжиманий</h2><div class="card">${hist}</div>
  <h2>Пресс: текущие цели</h2><div class="card">${abt}</div>
  <h2>Пресс: история</h2><div class="card">${abh}</div>
- <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawChart();drawRoad()}
-function drawChart(){
- const c=q('#ch');if(!c)return;const w=c.width=c.clientWidth*2,h=c.height=320,x=c.getContext('2d');
- const pts=S.tests.map(t=>t.m);if(!pts.length){x.fillStyle='#8f9a8a';x.font='28px sans-serif';x.fillText('Данные появятся после теста',10,170);return}
- const mx=Math.max(S.goal,...pts)*1.08,X=i=>40+i*(w-80)/Math.max(1,pts.length-1),Y=v=>h-40-v/mx*(h-80);
- x.strokeStyle='rgba(198,255,61,.5)';x.lineWidth=2;x.setLineDash([10,8]);x.beginPath();x.moveTo(0,Y(S.goal));x.lineTo(w,Y(S.goal));x.stroke();x.setLineDash([]);
- x.fillStyle='#8f9a8a';x.font='22px sans-serif';x.fillText('цель '+S.goal,w-130,Y(S.goal)-10);
- const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(198,255,61,.35)');g.addColorStop(1,'rgba(198,255,61,0)');
- x.beginPath();pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.lineTo(X(pts.length-1),h);x.lineTo(X(0),h);x.fillStyle=g;x.fill();
- x.strokeStyle='#C6FF3D';x.lineWidth=6;x.lineJoin='round';x.beginPath();pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
- x.font='bold 26px sans-serif';pts.forEach((v,i)=>{x.fillStyle='#0B0D10';x.beginPath();x.arc(X(i),Y(v),11,0,7);x.fill();x.strokeStyle='#C6FF3D';x.lineWidth=5;x.stroke();x.fillStyle='#fff';x.fillText(v,X(i)-12,Y(v)-24)})}
+ <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawRoad()}
 function sett(){
  shell(`<div class="hd"><h1>Настройки</h1></div>
  <div class="card"><div class="sw"><div>Счёт носом<small>касание экрана = 1 отжимание</small></div><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
  <div class="sw"><div>Упор на массу<small>отдых между подходами отжиманий на 30 с длиннее</small></div><input type="checkbox" data-a="mode" ${S.mode==='mass'?'checked':''}></div></div>
  <div class="card"><label class="f" style="margin-top:0">Цель, отжиманий подряд</label><input id="goal2" type="number" inputmode="numeric" value="${S.goal}"><button class="s" data-a="goal">Сохранить цель</button></div>
  <div class="card"><label class="f" style="margin-top:0">Дата дня 1 цикла (1, 3, 5 — отжимания; 2 и 4 — пресс; 6 — отдых; 7 — максимум)</label><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
- <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>`)}
+ <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>
+ <div class="card"><div class="m">Версия приложения: ${VER}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`)}
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
 function sdots(){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':i===R.k?'n':''}"></i>`).join('')}</div>`}
 function setScreen(){
@@ -362,7 +367,7 @@ function setScreen(){
  <div class="g2"><button class="s" data-a="undo">−1</button><button class="s" data-a="plus">+1</button></div>
  <button data-a="done">${s.max?'Стоп — записать':'Готово'}</button>
  ${S.mode==='mass'&&!s.max?'<div class="m c" style="margin-top:12px">Опускайся 2–3 секунды, грудь почти до пола</div>':''}</div>`;
- drawFig(PUF[0]);
+ fitView(PUF);drawFig(PUF[0]);
  if(S.nose)q('#pad').addEventListener('pointerdown',e=>{e.preventDefault();hit()})}
 function absSet(s){
  const E=EX[s.ex],time=E.kind==='time';root.className='run';
@@ -439,6 +444,7 @@ const A={
  goal(){S.goal=+q('#goal2').value||S.goal;save();T='prog';home()},
  setcs(){const v=q('#cs').value;if(v){S.cs=v;save();T='today';home()}},
  cstoday(){S.cs=fd();save();T='today';home()},
+ refresh(){location.href=location.pathname+'?v='+Date.now()},
  reset(){if(confirm('Удалить весь прогресс?')){S=null;clearRun();localStorage.removeItem(K);onboarding()}},
  copy(){const t=q('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}alert('Скопировано')},
  restore(){try{const d=JSON.parse(q('#rs').value);if(!d.logs||!d.tests)throw 0;if(!d.ab)d.ab={n:0,lv:{},log:[]};S=d;save();T='today';home()}catch(e){alert('Неверный формат')}}
