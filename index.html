@@ -150,7 +150,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v14';
+const VER='v15';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -292,7 +292,7 @@ function repAnim(X){stopAnim();const t0=performance.now(),D=900;
  const f=now=>{if(!q('#fig')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D),u=k<.5?ease(k*2):ease((1-k)*2);drawFig(X.b(lerpP(X.fr[0],X.fr[1],u)));if(k<1)AN=requestAnimationFrame(f);else{AN=0;drawFig(X.b(X.fr[0]))}};
  AN=requestAnimationFrame(f)}
 function playFig(X,st){
- stopAnim();st=st||X.st;CURK=X.key;CURX=X;CURST=st;
+ stopAnim();st=st||X.st;CURK=X.key;CURX=X;CURST=st;if(!IMGST[X.key])loadKey(X.key);
  const sv=q('#fig'),bx=q('#imf');if(!sv)return;
  if(!IMGOK[X.key]||!bx){if(bx)bx.style.display='none';sv.style.display='block';return st?(fitView(X),drawFig(X.b(X.fr[0]))):playAnim(X)}
  sv.style.display='none';bx.style.display='block';
@@ -312,7 +312,11 @@ function repFig(X){
  AN=requestAnimationFrame(f)}
 const IMGURL={},IMGMISS=[];
 function tryImg(nm,cb){const c=['img/'+nm+'.png','img/'+nm+'.PNG',nm+'.png',nm+'.PNG'];let i=0;const nx=()=>{if(i>=c.length){IMGMISS.push(nm);return cb(false)}const u=c[i++]+'?v='+VER,im=new Image();im.onload=()=>{IMGURL[nm]=u;cb(true)};im.onerror=nx;im.src=u};nx()}
-function preload(){Object.keys(IMG).forEach(k=>{let n=0;IMG[k].forEach(nm=>{tryImg(nm,ok=>{if(ok&&++n===IMG[k].length){IMGOK[k]=true;if(CURK===k&&CURX&&q('#imf'))playFig(CURX,CURST)}})})})}
+const IMGST={};
+function loadKey(k,done){if(IMGST[k])return;IMGST[k]=1;let n=0,bad=0;IMG[k].forEach(nm=>tryImg(nm,ok=>{if(ok)n++;else bad++;if(n+bad===IMG[k].length){if(!bad){IMGOK[k]=true;if(CURK===k&&CURX&&q('#imf'))playFig(CURX,CURST)}if(done)done()}}))}
+function preload(){const ks=Object.keys(IMG);const nx=()=>{while(ks.length&&IMGST[ks[0]])ks.shift();const k=ks.shift();if(k)loadKey(k,nx)};nx()}
+function imgInfo(){return Object.keys(IMG).map(k=>k+(IMGOK[k]?' ✓':IMGST[k]?' …':' —')).join(', ')+(IMGMISS.length?'<br>Не найдены: '+IMGMISS.join(', '):'')}
+setInterval(()=>{const e=q('#imst');if(e)e.innerHTML=imgInfo()},600);
 function chk(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);const u=q('#upd');if(m&&m[1]!==VER&&u)u.style.display='flex'}).catch(()=>{})}
 function go(){const v=q('.v');if(v)v.classList.add('leave');setTimeout(()=>{if(R)setScreen()},v?320:0)}
 function msList(){return[.125,.25,.5,.75,1].map(f=>Math.max(1,Math.round(S.goal*f)))}
@@ -430,7 +434,7 @@ function sett(){
  <div class="card"><label class="f" style="margin-top:0">Цель, отжиманий подряд</label><input id="goal2" type="number" inputmode="numeric" value="${S.goal}"><button class="s" data-a="goal">Сохранить цель</button></div>
  <div class="card"><label class="f" style="margin-top:0">Дата дня 1 цикла (1, 3, 5 — отжимания; 2 и 4 — пресс; 6 — отдых; 7 — максимум)</label><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
  <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>
- <div class="card"><div class="m">Версия приложения: ${VER}</div><div class="m" style="margin-top:8px">Картинки: найдено упражнений ${Object.keys(IMGOK).length} из ${Object.keys(IMG).length}${IMGMISS.length?`<br>Не найдены файлы: ${IMGMISS.join(", ")}`:""}<br>Адрес: ${location.href.split("?")[0]}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`)}
+ <div class="card"><div class="m">Версия приложения: ${VER}</div><div class="m" style="margin-top:8px">Картинки: <span id="imst">${imgInfo()}</span><br>Адрес: ${location.href.split("?")[0]}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`)}
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
 function sdots(){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':i===R.k?'n':''}"></i>`).join('')}</div>`}
 function setScreen(){
