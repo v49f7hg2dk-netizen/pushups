@@ -110,13 +110,16 @@ nav button.on{color:var(--g)}nav svg{width:26px;height:26px;fill:none;stroke:cur
 @keyframes pop{40%{transform:scale(1.16)}}
 svg.fig{width:100%;height:auto;display:block;border-radius:16px;background:rgba(255,255,255,.03)}
 .fig .fl{stroke:rgba(255,255,255,.22);stroke-width:2}
-.fig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.fig .pn{stroke:#C6FF3D}.fig .pf{stroke:#6E9A1C}
-.fig .w13{stroke-width:13}.fig .w10{stroke-width:10}.fig .w8{stroke-width:8}.fig .w7{stroke-width:7.5}.fig .w6{stroke-width:6.5}.fig .w5{stroke-width:5}
-.fig .jn{fill:#C6FF3D}.fig .jf{fill:#6E9A1C}
-.fig .gd{stroke:#fff;stroke-width:1.5;stroke-dasharray:4 4;opacity:.45}
-.fig .mk{fill:rgba(198,255,61,.25);animation:mkp 1.6s ease-in-out infinite}
-@keyframes mkp{50%{r:16;opacity:.4}}
+.fig .o1{fill:#C6FF3D;stroke:#C6FF3D;stroke-width:2.6;stroke-linejoin:round}
+.fig .o2{fill:url(#bgr);stroke:none}
+.fig .o1f{fill:#587a1a;stroke:#587a1a;stroke-width:2.4;stroke-linejoin:round}
+.fig .o2f{fill:#151d0d;stroke:none}
+.fig .sh{fill:#10150a;stroke:rgba(198,255,61,.6);stroke-width:1;stroke-linejoin:round}
+.fig .mu{fill:rgba(198,255,61,.11);stroke:rgba(198,255,61,.22);stroke-width:.6}
+.fig .gw{fill:rgba(198,255,61,.6);stroke:none}
+.fig .mu.ac{fill:url(#mg);stroke:rgba(228,255,138,.8);stroke-width:.8;animation:mus 1.6s ease-in-out infinite}
+@keyframes mus{50%{opacity:.5}}
+.fig .gd{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:4 4}
 .cue{margin:12px 4px 4px;padding-left:18px;color:var(--t2);font-size:14px}.cue li{margin:4px 0}
 @keyframes enter{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
 @keyframes figin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
@@ -141,7 +144,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v9';
+const VER='v11';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -165,38 +168,52 @@ function confetti(){const c=q('#cf'),x=c.getContext('2d');c.width=innerWidth;c.h
  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a+=.05)*2;x.fillStyle='hsl('+p.h+',95%,60%)';x.fillRect(p.x,p.y,p.s,p.s*1.6)});if(++n<190)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 const rd=v=>Math.max(1,Math.round(v));
 const FR=[.60,.56,.52,.48,.48],DM=[.95,1,1.05],RS=[60,90,120];
-const BD={h:[158,78],s:[140,84],p:[90,84],e:[140,102],w:[140,120],k:[90,120],f:[60,120],e2:[146,102],w2:[146,120],k2:[96,120],f2:[66,120]};
-const BDL=Object.assign({},BD,{e2:[166,82],w2:[192,80],k:[65,86],f:[40,88]});
-const BDR=Object.assign({},BD,{e:[166,82],w:[192,80],k2:[71,86],f2:[46,88]});
-const PL0={h:[166,72],s:[150,80],p:[103,94],k:[72,104],f:[46,112],e:[150,112],w:[178,112],g:[150,80,46,112]};
-const PL1=Object.assign({},PL0,{h:[166,71],s:[150,79],p:[103,93],k:[72,103],g:[150,79,46,112]});
-const SP0={h:[66,74],s:[82,80],p:[130,104],k:[178,112],f:[208,112],e:[82,112],w:[98,112],e2:[82,60],w2:[82,40],g:[82,80,178,112]};
-const SP1=Object.assign({},SP0,{p:[130,96.6]});
-const PU0={h:[166,76],s:[150,82],p:[98,100],k:[72,109],f:[46,118],e:[150,101],w:[150,120],g:[150,82,46,118]};
-const PU1={h:[166,98],s:[150,104],p:[98,111],k:[72,114.5],f:[46,118],e:[128,108],w:[150,120],g:[150,104,46,118]};
-const PUF=[PU0,PU1];
+const D2R=Math.PI/180,LT=52,LH=44,LS=40,LU=28,LF=26;
+const pt=(p,a,l)=>[p[0]+l*Math.cos(a*D2R),p[1]+l*Math.sin(a*D2R)];
+const mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function ik(a,t,l1,l2,bd){const dx=t[0]-a[0],dy=t[1]-a[1],d=Math.min(l1+l2-.01,Math.max(Math.abs(l1-l2)+.01,Math.hypot(dx,dy))),A=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d)))),g=Math.atan2(dy,dx)+bd*A;return[a[0]+l1*Math.cos(g),a[1]+l1*Math.sin(g)]}
+function puB(q){const A=[24,108],sf=(108-q.sy)/136,s=[A[0]+136*Math.sqrt(1-sf*sf),q.sy],at=t=>[A[0]+(s[0]-A[0])*t,A[1]+(s[1]-A[1])*t],w=[152,118];
+ return{s,p:at(84/136),k:at(40/136),f:A,e:ik(s,w,LU,LF,1),w,h:[s[0]+(s[0]-A[0])/136*19,s[1]+(s[1]-A[1])/136*19+2],ft:[3,11],fs:1,act:'pec,arm,delt,abs'}}
+function plB(q){const A=[150-Math.sqrt(136*136-(108-q.sy)*(108-q.sy)),108],s=[150,q.sy],at=t=>[A[0]+(s[0]-A[0])*t,A[1]+(s[1]-A[1])*t];
+ return{s,p:at(84/136),k:at(40/136),f:A,e:[150,117],w:[176,117],h:[s[0]+(s[0]-A[0])/136*19,s[1]+(s[1]-A[1])/136*19+2],ft:[2,11],fs:1,g:[s[0],s[1],A[0],A[1]],act:'abs,delt'}}
+function crB(q){const p=[130,108.5],s=pt(p,q.ta,LT),f=[176,116],e=pt(s,q.ta+120,LU);
+ return{s,p,h:pt(s,q.ta-(q.ta-180)*.4,19),e,w:pt(e,q.ta-50,LF),k:ik(p,f,LH,LS,-1),f,ft:[11,2],fs:1,act:'abs'}}
+function rvB(q){const s=[78,108.5],dy=q.hy-108.5,p=[s[0]+Math.sqrt(LT*LT-dy*dy),q.hy],k=pt(p,q.tha,LH),w=[s[0]+53,113];
+ return{s,p,h:[59,112],e:mid(s,w,.5),w,k,f:pt(k,q.sha,LS),ft:[5,-8],fs:1,act:'abs'}}
+function brB(q){const s=[78,108.5],p=pt(s,q.th,LT),f=[176,116],w=pt(s,3,53);
+ return{s,p,h:[59,112],e:mid(s,w,.5),w,k:ik(p,f,LH,LS,-1),f,ft:[11,2],fs:1,go:Math.max(0,Math.min(1,(-q.th-4)/12)),g:[s[0],s[1],pt(p,q.th,LH)[0],pt(p,q.th,LH)[1]],act:'glute,leg'}}
+function bdB(q){const p=[96,68],s=[148,68],aT=(x,t)=>mid([x,118],[s[0]+54,65],t),lT=(d,t)=>mid([56+d,113],[12+d,70],t);
+ const w=aT(148,q.er),w2=aT(156,q.ea),f=lT(0,q.el),f2=lT(8,q.ef);
+ return{s,p,h:[s[0]+18,s[1]+3],e:ik(s,w,LU,LF,1),w,e2:ik(s,w2,LU,LF,1),w2,k:ik(p,f,LH,LS,-1),f,k2:ik(p,f2,LH,LS,-1),f2,ft:[-10,1],fs:1,act:'back,glute,abs'}}
+function spB(q){const sa=[80,87.5+q.b*1.5];let al=.4;for(let i=0;i<6;i++)al=Math.asin(Math.max(.05,Math.min(.9,(115.5-(sa[1]-13*Math.cos(al)))/96)));
+ const nf=[-Math.sin(al),Math.cos(al)],u=[Math.cos(al),Math.sin(al)],s=[sa[0]-13*nf[0],sa[1]-13*nf[1]],sb=[s[0]-13*nf[0],s[1]-13*nf[1]];
+ const p=[s[0]+52*u[0],s[1]+52*u[1]],k=[s[0]+96*u[0],s[1]+96*u[1]],wUp=pt(sb,-125,54),wHip=[p[0]-9*nf[0],p[1]-9*nf[1]],w2=mid(wHip,wUp,q.ar);
+ return{s,sa,sb,p,k,f:[k[0]+38,115.5],e:[sa[0],115.5],w:[sa[0]+26,115.5],e2:ik(sb,w2,LU,LF,-1),w2,h:[s[0]-20*u[0],s[1]-20*u[1]-2],ft:[8,0],fs:0,g:[s[0],s[1],k[0],k[1]],act:'abs,delt'}}
+function suB(q){const L=q.lf,p=[80,108.5],s=pt(p,-15*L,LT),e=pt(s,-14*L,LU),k=pt(p,180+10*L,LH);
+ return{s,p,e,w:pt(e,-10*L,LF),k,f:pt(k,180+15*L,LS),h:pt(s,-19*L,19),ft:[-10,0],fs:1,act:'back,glute'}}
+const PU={b:puB,fr:[{sy:64},{sy:100}]};
 const EX={
- crunch:{n:'Скручивания',kind:'reps',start:10,max:30,inc:1,note:'',
+ crunch:{n:'Скручивания',kind:'reps',start:10,max:30,inc:1,note:'',mus:'верх пресса',err:'Не тяни голову руками и не отрывай поясницу от пола',
   cue:['Руки скрещены на груди, стопы на полу','Выдох: медленно поднимай голову и плечи, пауза','Вдох: плавно опускайся, пресс остаётся напряжённым'],
-  fr:[{h:[46,108],s:[62,112],p:[112,112],k:[140,82],f:[166,112],e:[78,104],w:[66,106]},{h:[54,84],s:[68,92],p:[112,112],k:[140,82],f:[166,112],e:[82,86],w:[72,92]}]},
- reverse:{n:'Обратные скручивания',kind:'reps',start:8,max:25,inc:1,note:'',
+  b:crB,fr:[{ta:180},{ta:206}]},
+ reverse:{n:'Обратные скручивания',kind:'reps',start:8,max:25,inc:1,note:'',mus:'низ пресса',err:'Не раскачивайся: таз поднимается только за счёт пресса',
   cue:['Руки вдоль тела, колени согнуты над бёдрами','Подтяни колени к груди, оторвав таз от пола','Опускай ноги медленно, без раскачивания'],
-  fr:[{h:[46,108],s:[62,112],p:[112,112],k:[112,78],f:[146,78],e:[84,112],w:[104,112]},{h:[46,108],s:[62,112],p:[116,100],k:[98,72],f:[126,68],e:[84,112],w:[104,112]}]},
- bridge:{n:'Ягодичный мост',kind:'reps',start:8,max:20,inc:1,note:'удержание 3 с',
+  b:rvB,fr:[{hy:108.5,tha:-90,sha:0},{hy:98.5,tha:-125,sha:10}]},
+ bridge:{n:'Ягодичный мост',kind:'reps',start:8,max:20,inc:1,note:'удержание 3 с',mus:'ягодицы и задняя поверхность бёдер',err:'Не выгибай поясницу вверху и не заваливай таз в сторону',
   cue:['Лёжа, колени согнуты, стопы на полу','Напряги живот и подними таз до линии плечи–таз–колени','Удержи три глубоких вдоха, затем опустись'],
-  fr:[{h:[44,109],s:[60,112],p:[112,112],k:[132,82],f:[150,112],e:[79,112],w:[98,112]},{h:[44,109],s:[60,112],p:[106,92],k:[140,78],f:[150,112],e:[79,112],w:[98,112]}]},
- birddog:{n:'Птица-собака',kind:'reps',start:5,max:12,inc:1,note:'на каждую сторону, удержание 5 с',
+  b:brB,fr:[{th:0},{th:-20}]},
+ birddog:{n:'Птица-собака',kind:'reps',start:5,max:12,inc:1,note:'на каждую сторону, удержание 5 с',mus:'мышцы спины, ягодицы, пресс (стабилизация)',err:'Не поднимай ногу выше спины и не перекашивай таз',
   cue:['На четвереньках, спина ровная, взгляд вниз','Одновременно вытяни руку и противоположную ногу','Не раскачивай таз, вернись и смени сторону'],
-  fr:[BD,BDL,BD,BDR,BD]},
- plank:{n:'Планка',kind:'time',start:20,max:90,inc:5,note:'',
+  b:bdB,fr:[{ea:0,el:0,er:0,ef:0},{ea:1,el:1,er:0,ef:0},{ea:0,el:0,er:0,ef:0},{ea:0,el:0,er:1,ef:1},{ea:0,el:0,er:0,ef:0}]},
+ plank:{n:'Планка',kind:'time',start:20,max:90,inc:5,note:'',mus:'пресс, плечи, мышцы-стабилизаторы корпуса',err:'Таз не поднимай «домиком» и не проваливай вниз',
   cue:['Локти под плечами, предплечья на полу','Тело — прямая линия от головы до пяток','Не провисай в пояснице, дыши ровно'],
-  fr:[PL0,PL1]},
- sideplank:{n:'Боковая планка с колен',kind:'time',start:15,max:60,inc:5,note:'',
-  cue:['Лёжа на боку, локоть под плечом, колени согнуты','Подними таз, чтобы плечи–таз–колени были на одной линии','Не заваливайся вперёд или назад, потом смени сторону'],
-  fr:[SP0,SP1]},
- superman:{n:'Супермен',kind:'reps',start:8,max:20,inc:1,note:'удержание 2 с',
+  b:plB,fr:[{sy:89},{sy:88}]},
+ sideplank:{n:'Боковая планка с колен',kind:'time',start:15,max:60,inc:5,note:'',mus:'косые мышцы живота',err:'Не заваливай таз вперёд или назад, плечо не вжимай в шею',
+  cue:['Лёжа на боку, локоть под плечом, колени согнуты','Подними таз, чтобы плечи–таз–колени были на одной линии','Свободную руку подними вверх или положи на бедро'],
+  b:spB,fr:[{b:0,ar:0},{b:1,ar:1}]},
+ superman:{n:'Супермен',kind:'reps',start:8,max:20,inc:1,note:'удержание 2 с',mus:'мышцы спины и ягодицы',err:'Не запрокидывай голову и не поднимайся рывком',
   cue:['Лёжа на животе, руки вытянуты вперёд','Одновременно подними руки, грудь и ноги','Удержи 2 секунды, опустись без рывка'],
-  fr:[{h:[158,110],s:[140,114],p:[90,114],e:[162,114],w:[186,114],k:[65,114],f:[42,114]},{h:[160,98],s:[140,106],p:[90,114],e:[165,100],w:[190,92],k:[65,108],f:[42,102]}]}
+  b:suB,fr:[{lf:0},{lf:1}]}
 };
 const CX={A:['crunch','birddog','plank'],B:['reverse','bridge','sideplank'],C:['crunch','superman','plank']};
 function planAbs(){
@@ -208,31 +225,61 @@ function planAbs(){
 let AN=0,SPD=1;
 function stopAnim(){if(AN){cancelAnimationFrame(AN);AN=0}}
 const ease=u=>(1-Math.cos(Math.PI*u))/2;
-const lerpP=(a,b,u)=>{const o={};for(const k in a){o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*u):a[k]}return o};
+const lerpP=(a,b,u)=>{const o={};for(const k in a){o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*u):(typeof a[k]==='number'?a[k]+(b[k]-a[k])*u:a[k])}return o};
+const f1=a=>a[0].toFixed(1)+','+a[1].toFixed(1);
+function sm(pts){const n=pts.length;let d='M'+f1(pts[0]);for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+ d+='C'+f1([p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6])+' '+f1([p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6])+' '+f1(p2)}return d+'Z'}
+function limb(a,b,prof){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy,ny=ux,Lf=[],Rt=[];
+ prof.forEach(pr=>{const t=pr[0],r=pr[1],cx=a[0]+dx*t,cy=a[1]+dy*t;Lf.push([cx+nx*r,cy+ny*r]);Rt.push([cx-nx*r,cy-ny*r])});
+ const r0=prof[0][1],rn=prof[prof.length-1][1];
+ return sm([[a[0]-ux*r0*.95,a[1]-uy*r0*.95]].concat(Lf,[[b[0]+ux*rn*.95,b[1]+uy*rn*.95]],Rt.reverse()))}
+const ell=(c,rx,ry)=>'M'+(c[0]-rx).toFixed(1)+','+c[1].toFixed(1)+'a'+rx+','+ry+' 0 1,0 '+(2*rx)+',0a'+rx+','+ry+' 0 1,0 '+(-2*rx)+',0Z';
+const THIGH=[[0,12],[.25,12.6],[.55,10.8],[.85,8.4],[1,7.6]],SHIN=[[0,7.6],[.25,8.2],[.55,6.4],[.85,4.8],[1,4.2]],UARM=[[0,7.2],[.35,7.8],[.75,6.2],[1,5.4]],FARM=[[0,5.4],[.3,5.8],[.7,4.4],[1,3.7]],FOOT=[[0,4.6],[.6,4.2],[1,2.6]],NECK=[[0,5.6],[1,4.8]],SHORT=[[0,13],[.5,12.8],[1,11.6]];
+const mel=(c,rx,ry,deg,cl)=>'<ellipse class="'+cl+'"'+(cl==='gw'?' filter="url(#bl)"':'')+' cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="'+rx.toFixed(1)+'" ry="'+ry.toFixed(1)+'" transform="rotate('+deg.toFixed(1)+' '+c[0].toFixed(1)+' '+c[1].toFixed(1)+')"/>';
+const mu=(c,rx,ry,deg,on)=>on?mel(c,rx+2.5,ry+2.5,deg,'gw')+mel(c,rx,ry,deg,'mu ac'):mel(c,rx,ry,deg,'mu');
+const angd=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/D2R;
+function torsoGeo(P){
+ const s=P.s,p=P.p,dx=s[0]-p[0],dy=s[1]-p[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,fs=P.fs,sg=fs===0?1:fs,ang=Math.atan2(dy,dx)/D2R;
+ const C=t=>[p[0]+dx*t,p[1]+dy*t],T=[0,.12,.28,.45,.62,.8,.92,1];
+ const Fo=fs===0?[12,11,10.5,11,13,16,16.5,13]:[9.5,9,8.4,8.8,11.5,12.8,10.4,8],Ba=fs===0?Fo:[12.5,11.2,9,9,10,11.2,9.6,8];
+ const A=T.map((t,i)=>{const c=C(t);return[c[0]+nx*sg*Fo[i],c[1]+ny*sg*Fo[i]]}),B=T.map((t,i)=>{const c=C(t);return[c[0]-nx*sg*Ba[i],c[1]-ny*sg*Ba[i]]});
+ const off=(t,k)=>{const c=C(t);return[c[0]+nx*sg*k,c[1]+ny*sg*k]};
+ const d=sm(A.concat(B.slice().reverse())),band=sm([A[0],A[1],B[1],B[0]]);
+ const mus=on=>{let o='';
+  if(fs===0){[.18,.32,.46].forEach(t=>{[-1,1].forEach(sd=>{o+=mu(off(t,sd*4),3.4,3.6,ang,on('abs'))})});[-1,1].forEach(sd=>{o+=mu(off(.8,sd*7.8),6.2,5.6,ang,on('pec'));o+=mu(off(.32,sd*10.8),6,2.6,ang,on('abs'))})}
+  else{[.2,.34,.48].forEach(t=>{o+=mu(off(t,3.7),4.6,3.3,ang,on('abs'))});o+=mu(off(.76,4.8),7.2,5.4,ang,on('pec'))+mu(off(.56,-4.6),12,4.2,ang,on('back'))+mu(off(.06,-5),8,7.6,ang,on('glute'))}
+  return o};
+ return{d,band,mus}}
+function body(P){
+ const act=P.act||'',on=n=>act.indexOf(n)>=0,sa=P.sa||P.s,sb=P.sb||P.s,toe=f=>[f[0]+P.ft[0],f[1]+P.ft[1]];
+ const T=torsoGeo(P),far=[],main=[T.d,limb(P.p,P.k,THIGH),limb(P.k,P.f,SHIN),limb(P.f,toe(P.f),FOOT),limb(P.s,P.h,NECK),ell(P.h,9.4,10.4)];
+ if(P.e2)far.push(limb(sb,P.e2,UARM),limb(P.e2,P.w2,FARM),ell(P.w2,4,4));
+ if(P.k2)far.push(limb(P.p,P.k2,THIGH),limb(P.k2,P.f2,SHIN),limb(P.f2,toe(P.f2),FOOT));
+ const arm=[limb(sa,P.e,UARM),limb(P.e,P.w,FARM),ell(P.w,4.3,4.3)],shorts=[limb(P.p,mid(P.p,P.k,.58),SHORT),T.band];
+ const pth=(arr,cl)=>arr.map(d=>'<path class="'+cl+'" d="'+d+'"/>').join('');
+ let o=pth(far,'o1f')+pth(far,'o2f')+pth(main,'o1')+pth(main,'o2')+pth(shorts,'sh')+T.mus(on);
+ o+=mu(mid(P.p,P.k,.5),15,7.4,angd(P.p,P.k),on('leg'))+mu(mid(P.k,P.f,.3),8.4,4.6,angd(P.k,P.f),false);
+ o+=pth(arm,'o1')+pth(arm,'o2')+mu(mid(sa,P.e,.45),10,5.2,angd(sa,P.e),on('arm'))+mu(mid(P.e,P.w,.35),8,3.4,angd(P.e,P.w),false)+mu(sa,7,7.2,0,on('delt'));
+ return o}
 function drawFig(P){
- const L=(a,b)=>'M'+a[0]+','+a[1]+'L'+b[0]+','+b[1];
- const D=(id,a,b)=>q('#'+id).setAttribute('d',a&&b?L(a,b):'');
- const C=(id,pt,r)=>{const e=q('#'+id);if(pt){e.setAttribute('cx',pt[0]);e.setAttribute('cy',pt[1]);e.setAttribute('r',r)}else e.setAttribute('r',0)};
- D('fa1',P.e2&&P.s,P.e2);D('fa2',P.e2,P.w2);D('fl1',P.k2&&P.p,P.k2);D('fl2',P.k2,P.f2);C('fh',P.w2,4);C('ff',P.f2,5);
- D('tr',P.s,P.p);D('nl1',P.p,P.k);D('nl2',P.k,P.f);D('na1',P.e&&P.s,P.e);D('na2',P.e,P.w);C('nh',P.w,4);C('nf',P.f,5);
- D('nk',P.s,P.h);C('hdc',P.h,10);
- const m=q('#mk');m.setAttribute('cx',(P.s[0]+P.p[0])/2);m.setAttribute('cy',(P.s[1]+P.p[1])/2);
- q('#gd').setAttribute('d',P.g?L([P.g[0],P.g[1]],[P.g[2],P.g[3]]):'')}
-function fitView(fr){
+ q('#bd').innerHTML=body(P);
+ const g=q('#gd');g.setAttribute('d',P.g?'M'+P.g[0].toFixed(1)+','+P.g[1].toFixed(1)+'L'+P.g[2].toFixed(1)+','+P.g[3].toFixed(1):'');g.setAttribute('opacity',.5*(P.go===undefined?1:P.go))}
+function fitView(X){
  const s=q('#fig');if(!s)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
- fr.forEach(P=>{for(const k in P){const a=P[k];if(k!=='g'&&Array.isArray(a)&&a.length===2){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])}}});
- x0-=16;x1+=16;y0-=16;y1=Math.max(y1+10,128);
+ const ps=[];X.fr.forEach((a,i)=>{ps.push(X.b(a));if(X.fr[i+1])ps.push(X.b(lerpP(a,X.fr[i+1],.5)))});
+ ps.forEach(P=>{for(const k in P){const a=P[k];if(k!=='g'&&k!=='ft'&&Array.isArray(a)&&a.length===2){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])}}});
+ x0-=22;x1+=22;y0-=22;y1=Math.max(y1+14,130);
  let w=x1-x0,h=y1-y0;const AR=2.4;
  if(w/h<AR){const nw=h*AR;x0-=(nw-w)/2;w=nw}else{const nh=w/AR;y0-=(nh-h)/2;h=nh}
  s.setAttribute('viewBox',x0.toFixed(1)+' '+y0.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1));
  const f=q('#flr');f.setAttribute('x1',x0);f.setAttribute('x2',x0+w)}
-function playAnim(fr){
- stopAnim();fitView(fr);fr=fr.length===2?[fr[0],fr[1],fr[0]]:fr;const n=fr.length-1,Tt=1.1,H=.35,per=Tt+H,t0=performance.now();
+function playAnim(X){
+ stopAnim();fitView(X);let fr=X.fr;fr=fr.length===2?[fr[0],fr[1],fr[0]]:fr;const n=fr.length-1,Tt=1.1,H=.35,per=Tt+H,t0=performance.now();
  const f=now=>{if(!q('#fig')){AN=0;return}const u=(Math.max(0,now-t0)/1000*SPD)%(n*per),sg=Math.min(n-1,Math.floor(u/per)),r=u-sg*per;
-  drawFig(r<H?fr[sg]:lerpP(fr[sg],fr[sg+1],ease((r-H)/Tt)));AN=requestAnimationFrame(f)};
+  drawFig(X.b(r<H?fr[sg]:lerpP(fr[sg],fr[sg+1],ease((r-H)/Tt))));AN=requestAnimationFrame(f)};
  AN=requestAnimationFrame(f)}
-function repAnim(fr){stopAnim();const t0=performance.now(),D=900;
- const f=now=>{if(!q('#fig')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D),u=k<.5?ease(k*2):ease((1-k)*2);drawFig(lerpP(fr[0],fr[1],u));if(k<1)AN=requestAnimationFrame(f);else{AN=0;drawFig(fr[0])}};
+function repAnim(X){stopAnim();const t0=performance.now(),D=900;
+ const f=now=>{if(!q('#fig')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D),u=k<.5?ease(k*2):ease((1-k)*2);drawFig(X.b(lerpP(X.fr[0],X.fr[1],u)));if(k<1)AN=requestAnimationFrame(f);else{AN=0;drawFig(X.b(X.fr[0]))}};
  AN=requestAnimationFrame(f)}
 function chk(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);const u=q('#upd');if(m&&m[1]!==VER&&u)u.style.display='flex'}).catch(()=>{})}
 function go(){const v=q('.v');if(v)v.classList.add('leave');setTimeout(()=>{if(R)setScreen()},v?320:0)}
@@ -262,7 +309,7 @@ function drawRoad(){
  requestAnimationFrame(f);
  const nx=ms.find(m=>m>best),cap=q('#roadn');
  if(cap)cap.textContent=nx?'Следующая точка — '+nx+'. Осталось +'+(nx-best)+' к максимуму.':'Все точки зажжены. Цель достигнута!'}
-function figSvg(){return '<svg id="fig" class="fig" viewBox="0 20 240 110"><line id="flr" class="fl" x1="0" y1="123" x2="240" y2="123"/><path id="gd" class="gd"/><circle id="mk" class="mk" r="11"/><path id="fa1" class="pf w7"/><path id="fa2" class="pf w6"/><path id="fl1" class="pf w10"/><path id="fl2" class="pf w8"/><circle id="fh" class="jf" r="0"/><circle id="ff" class="jf" r="0"/><path id="tr" class="pn w13"/><path id="nl1" class="pn w10"/><path id="nl2" class="pn w8"/><path id="na1" class="pn w7"/><path id="na2" class="pn w6"/><circle id="nh" class="jn" r="4"/><circle id="nf" class="jn" r="5"/><path id="nk" class="pn w5"/><circle id="hdc" class="jn" r="10"/></svg>'}
+function figSvg(){return '<svg id="fig" class="fig" viewBox="0 20 240 110"><defs><linearGradient id="bgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34471f"/><stop offset="1" stop-color="#1c2711"/></linearGradient><radialGradient id="mg"><stop offset="0" stop-color="#E4FF8A" stop-opacity=".95"/><stop offset="1" stop-color="#C6FF3D" stop-opacity=".5"/></radialGradient><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs><line id="flr" class="fl" x1="0" y1="123" x2="240" y2="123"/><path id="gd" class="gd"/><g id="bd"></g></svg>'}
 function dayInfo(ds){
  if(!S.cs)return{type:'rest',n:-1,k:-1,week:0};
  const n=diff(S.cs,ds);if(n<0)return{type:'rest',n,k:-1,week:0};
@@ -321,7 +368,7 @@ function home(){
   week=Array.from({length:7},(_,i)=>{const ds=add(base,i),di=dayInfo(ds),dn=all.has(ds);
    const cls=(dn?'ok ':'')+(di.type==='train'?'tr ':di.type==='max'?'mxd ':di.type==='abs'?'ab ':'')+(ds===t?'now ':'')+(ds===t&&!dn&&di.type!=='rest'?'due ':'')+(ds<t&&!dn&&di.type!=='rest'?'miss':'');
    return `<div class="${cls}"><span>${i+1}</span><i>${dn?'✓':di.type==='max'?'M':di.type==='train'?'●':di.type==='abs'?'П':'·'}</i></div>`}).join('')}
- const hf=inf.type==='abs'?EX[CX[planAbs().cx][0]].fr:inf.type==='rest'?[EX.crunch.fr[0],EX.crunch.fr[0]]:PUF;
+ const hf=inf.type==='abs'?EX[CX[planAbs().cx][0]]:inf.type==='rest'?{b:EX.crunch.b,fr:[EX.crunch.fr[0],EX.crunch.fr[0]]}:PU;
  const btn=doneToday?`<button class="s" style="opacity:.55">Выполнено сегодня ✓</button>`:(active?`<button data-a="start">Начать</button>`:'');
  const wk=S.logs.concat(S.ab.log).filter(l=>(new Date()-new Date(l.d))/864e5<=7).length;
  shell(`<div class="hd"><div class="logo">ОТЖИМАНИЯ</div><div class="m">${lb(t)}</div></div>
@@ -367,7 +414,7 @@ function setScreen(){
  <div class="g2"><button class="s" data-a="undo">−1</button><button class="s" data-a="plus">+1</button></div>
  <button data-a="done">${s.max?'Стоп — записать':'Готово'}</button>
  ${S.mode==='mass'&&!s.max?'<div class="m c" style="margin-top:12px">Опускайся 2–3 секунды, грудь почти до пола</div>':''}</div>`;
- fitView(PUF);drawFig(PUF[0]);
+ fitView(PU);drawFig(PU.b(PU.fr[0]));
  if(S.nose)q('#pad').addEventListener('pointerdown',e=>{e.preventDefault();hit()})}
 function absSet(s){
  const E=EX[s.ex],time=E.kind==='time';root.className='run';
@@ -375,10 +422,12 @@ function absSet(s){
  const goal=time?s.v+' секунд':s.v+' повторений'+(E.note?' ('+E.note+')':'');
  root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">${E.n}</h1><div class="m">Подход ${s.i} из ${s.n}${side}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}
  <div class="card figc" style="padding:10px;margin-top:14px">${figSvg()}<button class="s mini" data-a="speed" id="spd">${SPD<1?'Обычная скорость':'Медленнее'}</button></div>
+ <div class="m c" style="margin:8px 0 0">Работает: ${E.mus}</div>
  <ul class="cue">${E.cue.map(x=>'<li>'+x+'</li>').join('')}</ul>
+ <div class="m" style="margin:6px 4px 0">⚠ ${E.err}</div>
  <div class="c" style="margin-top:6px"><div class="cnt sm2" id="acnt">${time?'—':s.v}</div><div class="m" id="alab">${time?'Цель: '+goal:'Цель: '+goal}</div></div>
  ${time?'<button class="s" data-a="absstop">Закончить раньше</button>':'<div class="g2"><button class="s" data-a="absless">Сделал(а) меньше</button><button data-a="absdone">Готово</button></div>'}</div>`;
- playAnim(E.fr);
+ playAnim(E);
  if(time){const t1=Date.now()+3000,end=t1+s.v*1000;let lb2=-1;R.t1=t1;
   const tick=()=>{const now=Date.now(),a=q('#acnt'),l=q('#alab');if(!a){clearInterval(timer);return}
    if(now<t1){const c=Math.ceil((t1-now)/1000);a.textContent=c;l.textContent='Займи позицию…';if(c!==lb2&&c<=3){lb2=c;beep(700)}}
@@ -396,7 +445,7 @@ function finishAbs(){
  beep(1000,.3);confetti()}
 function upd(){const s=R.p.sets[R.k],cn=q('#cnt');if(!cn)return;cn.textContent=R.n;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop');
  setRing(s.max?R.n/Math.max(1,S.M||R.n||1)*100:R.n/s.r*100)}
-function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();repAnim(PUF);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
+function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();repAnim(PU);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
 function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();R.rt=R.p.rest;if(R.p.rest)rest();else{saveRun();setScreen()}}
 function rest(end){
  const nx=R.p.sets[R.k];root.className='run';let tot=R.rt||R.p.rest;
@@ -432,7 +481,7 @@ const A={
   if(done){alert('Сегодня тренировка уже выполнена.');return}startSession()},home,backup,
  tab(el){T=el.dataset.t;home()},
  quit(){if(confirm('Прервать тренировку? Результат не сохранится.')){clearInterval(timer);stopAnim();clearRun();T='today';home()}},
- plus(){if(R){R.n++;upd();repAnim(PUF);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
+ plus(){if(R){R.n++;upd();repAnim(PU);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
  undo(){if(R&&R.n>0){R.n--;upd()}},
  done(){const s=R.p.sets[R.k];let v=R.n;if(!S.nose&&!s.max&&v===0)v=s.r;endSet(v)},
  skip(){clearInterval(timer);go()},plus30(){R.add()},
