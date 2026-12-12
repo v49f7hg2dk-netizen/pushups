@@ -150,7 +150,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v12';
+const VER='v13';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -235,7 +235,7 @@ function planAbs(){
 let AN=0,SPD=1;
 function stopAnim(){if(AN){cancelAnimationFrame(AN);AN=0}}
 const ease=u=>(1-Math.cos(Math.PI*u))/2;
-const lerpP=(a,b,u)=>{const o={};for(const k in a){o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*u):(typeof a[k]==='number'?a[k]+(b[k]-a[k])*u:a[k])}return o};
+const lerpP=(a,b,u)=>{const o={};for(const k in a){o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*u):a[k]}return o};
 const f1=a=>a[0].toFixed(1)+','+a[1].toFixed(1);
 function sm(pts){const n=pts.length;let d='M'+f1(pts[0]);for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
  d+='C'+f1([p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6])+' '+f1([p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6])+' '+f1(p2)}return d+'Z'}
@@ -296,7 +296,7 @@ function playFig(X,st){
  const sv=q('#fig'),bx=q('#imf');if(!sv)return;
  if(!IMGOK[X.key]||!bx){if(bx)bx.style.display='none';sv.style.display='block';return st?(fitView(X),drawFig(X.b(X.fr[0]))):playAnim(X)}
  sv.style.display='none';bx.style.display='block';
- bx.innerHTML=IMG[X.key].map(n=>'<img src="img/'+n+'.png?v='+VER+'" alt="">').join('');
+ bx.innerHTML=IMG[X.key].map(n=>'<img src="'+IMGURL[n]+'" alt="">').join('');
  const L=Array.prototype.slice.call(bx.children),seq=SEQ[X.key];
  bx.classList.toggle('br',seq.length<2&&!st);
  if(st||seq.length<2){L.forEach((im,i)=>{im.style.opacity=i===seq[0]?1:0});return}
@@ -310,7 +310,9 @@ function repFig(X){
  stopAnim();const L=Array.prototype.slice.call(q('#imf').children);if(L.length<2)return;const t0=performance.now(),D=900;
  const f=now=>{if(!q('#imf')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D),u=k<.5?ease(k*2):ease((1-k)*2);L[0].style.opacity=1;L[1].style.zIndex=2;L[1].style.opacity=u;if(k<1)AN=requestAnimationFrame(f);else{AN=0;L[1].style.opacity=0}};
  AN=requestAnimationFrame(f)}
-function preload(){Object.keys(IMG).forEach(k=>{let n=0;IMG[k].forEach(nm=>{const im=new Image();im.onload=()=>{if(++n===IMG[k].length){IMGOK[k]=true;if(CURK===k&&CURX&&q('#imf'))playFig(CURX,CURST)}};im.src='img/'+nm+'.png?v='+VER})})}
+const IMGURL={};
+function tryImg(nm,cb){const c=['img/'+nm+'.png','img/'+nm+'.PNG',nm+'.png',nm+'.PNG'];let i=0;const nx=()=>{if(i>=c.length)return cb(false);const u=c[i++]+'?v='+VER,im=new Image();im.onload=()=>{IMGURL[nm]=u;cb(true)};im.onerror=nx;im.src=u};nx()}
+function preload(){Object.keys(IMG).forEach(k=>{let n=0;IMG[k].forEach(nm=>{tryImg(nm,ok=>{if(ok&&++n===IMG[k].length){IMGOK[k]=true;if(CURK===k&&CURX&&q('#imf'))playFig(CURX,CURST)}})})})}
 function chk(){fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);const u=q('#upd');if(m&&m[1]!==VER&&u)u.style.display='flex'}).catch(()=>{})}
 function go(){const v=q('.v');if(v)v.classList.add('leave');setTimeout(()=>{if(R)setScreen()},v?320:0)}
 function msList(){return[.125,.25,.5,.75,1].map(f=>Math.max(1,Math.round(S.goal*f)))}
