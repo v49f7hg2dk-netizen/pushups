@@ -55,6 +55,7 @@ button{width:100%;padding:17px;font-size:17px;font-weight:800;border:0;border-ra
 button:active{transform:scale(.97);opacity:.9}
 button.s{background:var(--l);color:#f1f5ea;box-shadow:none;border:1px solid var(--b)}
 button.r{background:rgba(255,93,115,.1);color:#ff8a9a;box-shadow:none;border:1px solid rgba(255,93,115,.3)}
+button.mini{width:auto;padding:8px 14px;font-size:13px;margin:10px 0 0;border-radius:12px}
 .hero button{position:relative;overflow:hidden}
 .hero button:not(.s):after{content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine 3.4s 1.2s infinite}
 @keyframes shine{0%,55%{left:-60%}100%{left:140%}}
@@ -64,7 +65,7 @@ button.r{background:rgba(255,93,115,.1);color:#ff8a9a;box-shadow:none;border:1px
 .st{background:var(--l);border:1px solid var(--b);border-radius:20px;padding:14px}
 .st b{display:block;font-size:30px;letter-spacing:-1px;font-weight:800}.st span{font-size:12px;color:var(--t2)}
 .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;border-radius:9px;background:var(--grad);transition:width 1s cubic-bezier(.2,.8,.2,1)}
-.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px}.row:last-child{border:0;padding-bottom:0}.row:first-child{padding-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px;gap:10px}.row:last-child{border:0;padding-bottom:0}.row:first-child{padding-top:0}
 .row small{color:var(--t2);display:block;font-size:12px}
 .stt{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;margin-bottom:12px;border:1px solid var(--b);background:var(--l)}
 .stt i{width:12px;height:12px;border-radius:50%;flex:none;background:#8f9a8a}
@@ -78,6 +79,7 @@ button.r{background:rgba(255,93,115,.1);color:#ff8a9a;box-shadow:none;border:1px
 .wk>div:nth-child(1) i{animation-delay:.35s}.wk>div:nth-child(2) i{animation-delay:.4s}.wk>div:nth-child(3) i{animation-delay:.45s}.wk>div:nth-child(4) i{animation-delay:.5s}.wk>div:nth-child(5) i{animation-delay:.55s}.wk>div:nth-child(6) i{animation-delay:.6s}.wk>div:nth-child(7) i{animation-delay:.65s}
 @keyframes dot{from{transform:scale(0)}to{transform:scale(1)}}
 .wk .tr i{border-color:rgba(198,255,61,.5)}
+.wk .ab i{border-color:rgba(143,209,31,.55);color:var(--c)}
 .wk .mxd i{border-color:var(--c);color:var(--g)}
 .wk .ok i{background:var(--g);border-color:var(--g);color:#10150a;font-size:14px}
 .wk .miss i{opacity:.35}
@@ -104,7 +106,16 @@ nav button.on{color:var(--g)}nav svg{width:26px;height:26px;fill:none;stroke:cur
 .rg .bg{stroke:rgba(255,255,255,.09)}.rg .fg{stroke:url(#gr);transition:stroke-dashoffset .45s cubic-bezier(.2,.8,.2,1)}
 .in{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;pointer-events:none}
 .cnt{font-size:120px;font-weight:800;line-height:1;letter-spacing:-4px}.pop{animation:pop .28s}
+.cnt.sm2{font-size:72px;letter-spacing:-2px}
 @keyframes pop{40%{transform:scale(1.16)}}
+svg.fig{width:100%;height:auto;display:block;border-radius:16px;background:rgba(255,255,255,.03)}
+.fig .fl{stroke:rgba(255,255,255,.22);stroke-width:2}
+.fig .near,.fig .far{fill:none;stroke:#C6FF3D;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.fig .far{opacity:.4}.fig .hd{fill:#C6FF3D}
+.fig .gd{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:4 4;opacity:.45}
+.fig .mk{fill:rgba(198,255,61,.28);animation:mkp 1.6s ease-in-out infinite}
+@keyframes mkp{50%{r:13;opacity:.45}}
+.cue{margin:12px 4px 4px;padding-left:18px;color:var(--t2);font-size:14px}.cue li{margin:4px 0}
 canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
@@ -122,6 +133,7 @@ const lb=s=>{const[y,m,d]=s.split('-');return +d+' '+MN[m-1]};
 let R=null,timer=null,lock=null,AC=null,T='today';
 const CI=2*Math.PI*46;
 const sum=a=>a.reduce((x,y)=>x+y,0);
+if(S&&!S.ab){S.ab={n:0,lv:{},log:[]};save()}
 if(S&&!S.cs){const f=(S.logs||[]).find(l=>l.t==='train');S.cs=S.init?null:(f?f.d:fd());if(S.cs)save()}
 function beep(f=880,t=.08){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
 async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -132,21 +144,78 @@ function confetti(){const c=q('#cf'),x=c.getContext('2d');c.width=innerWidth;c.h
  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a+=.05)*2;x.fillStyle='hsl('+p.h+',95%,60%)';x.fillRect(p.x,p.y,p.s,p.s*1.6)});if(++n<190)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 const rd=v=>Math.max(1,Math.round(v));
 const FR=[.60,.56,.52,.48,.48],DM=[.95,1,1.05],RS=[60,90,120];
+const BD={h:[158,78],s:[140,84],p:[90,84],e:[140,102],w:[140,120],k:[90,120],f:[60,120],e2:[146,102],w2:[146,120],k2:[96,120],f2:[66,120]};
+const BDL=Object.assign({},BD,{e2:[166,82],w2:[192,80],k:[65,86],f:[40,88]});
+const BDR=Object.assign({},BD,{e:[166,82],w:[192,80],k2:[71,86],f2:[46,88]});
+const PL0={h:[166,72],s:[150,80],p:[103,94],k:[72,104],f:[46,112],e:[150,112],w:[178,112],g:[150,80,46,112]};
+const PL1=Object.assign({},PL0,{h:[166,71],s:[150,79],p:[103,93],k:[72,103],g:[150,79,46,112]});
+const SP0={h:[66,74],s:[82,80],p:[130,104],k:[178,112],f:[208,112],e:[82,112],w:[98,112],e2:[82,60],w2:[82,40],g:[82,80,178,112]};
+const SP1=Object.assign({},SP0,{p:[130,96.6]});
+const EX={
+ crunch:{n:'Скручивания',kind:'reps',start:10,max:30,inc:1,note:'',
+  cue:['Руки скрещены на груди, стопы на полу','Выдох: медленно поднимай голову и плечи, пауза','Вдох: плавно опускайся, пресс остаётся напряжённым'],
+  fr:[{h:[46,108],s:[62,112],p:[112,112],k:[140,82],f:[166,112],e:[78,104],w:[66,106]},{h:[54,84],s:[68,92],p:[112,112],k:[140,82],f:[166,112],e:[82,86],w:[72,92]}]},
+ reverse:{n:'Обратные скручивания',kind:'reps',start:8,max:25,inc:1,note:'',
+  cue:['Руки вдоль тела, колени согнуты над бёдрами','Подтяни колени к груди, оторвав таз от пола','Опускай ноги медленно, без раскачивания'],
+  fr:[{h:[46,108],s:[62,112],p:[112,112],k:[112,78],f:[146,78],e:[84,112],w:[104,112]},{h:[46,108],s:[62,112],p:[116,100],k:[98,72],f:[126,68],e:[84,112],w:[104,112]}]},
+ bridge:{n:'Ягодичный мост',kind:'reps',start:8,max:20,inc:1,note:'удержание 3 с',
+  cue:['Лёжа, колени согнуты, стопы на полу','Напряги живот и подними таз до линии плечи–таз–колени','Удержи три глубоких вдоха, затем опустись'],
+  fr:[{h:[44,109],s:[60,112],p:[112,112],k:[132,82],f:[150,112],e:[79,112],w:[98,112]},{h:[44,109],s:[60,112],p:[106,92],k:[140,78],f:[150,112],e:[79,112],w:[98,112]}]},
+ birddog:{n:'Птица-собака',kind:'reps',start:5,max:12,inc:1,note:'на каждую сторону, удержание 5 с',
+  cue:['На четвереньках, спина ровная, взгляд вниз','Одновременно вытяни руку и противоположную ногу','Не раскачивай таз, вернись и смени сторону'],
+  fr:[BD,BDL,BD,BDR,BD]},
+ plank:{n:'Планка',kind:'time',start:20,max:90,inc:5,note:'',
+  cue:['Локти под плечами, предплечья на полу','Тело — прямая линия от головы до пяток','Не провисай в пояснице, дыши ровно'],
+  fr:[PL0,PL1]},
+ sideplank:{n:'Боковая планка с колен',kind:'time',start:15,max:60,inc:5,note:'',
+  cue:['Лёжа на боку, локоть под плечом, колени согнуты','Подними таз, чтобы плечи–таз–колени были на одной линии','Не заваливайся вперёд или назад, потом смени сторону'],
+  fr:[SP0,SP1]},
+ superman:{n:'Супермен',kind:'reps',start:8,max:20,inc:1,note:'удержание 2 с',
+  cue:['Лёжа на животе, руки вытянуты вперёд','Одновременно подними руки, грудь и ноги','Удержи 2 секунды, опустись без рывка'],
+  fr:[{h:[158,110],s:[140,114],p:[90,114],e:[162,114],w:[186,114],k:[65,114],f:[42,114]},{h:[160,98],s:[140,106],p:[90,114],e:[165,100],w:[190,92],k:[65,108],f:[42,102]}]}
+};
+const CX={A:['crunch','birddog','plank'],B:['reverse','bridge','sideplank'],C:['crunch','superman','plank']};
+function planAbs(){
+ const cx=['A','B','C'][S.ab.n%3],sets=[];
+ CX[cx].forEach(ex=>{const E=EX[ex],v=S.ab.lv[ex]||E.start;
+  if(ex==='sideplank'){[0,1,2,3].forEach(j=>sets.push({ex,v,i:Math.floor(j/2)+1,n:2,side:j%2?'R':'L'}))}
+  else for(let i=1;i<=3;i++)sets.push({ex,v,i,n:3})});
+ return{abs:true,cx,sets,rest:45}}
+let AN=0,SPD=1;
+function stopAnim(){if(AN){cancelAnimationFrame(AN);AN=0}}
+const ease=u=>(1-Math.cos(Math.PI*u))/2;
+const lerpP=(a,b,u)=>{const o={};for(const k in a){o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*u):a[k]}return o};
+function drawFig(P){
+ const L=(a,b)=>'M'+a[0]+','+a[1]+'L'+b[0]+','+b[1];
+ q('#fr').setAttribute('d',(P.e2?L(P.s,P.e2)+L(P.e2,P.w2):'')+(P.k2?L(P.p,P.k2)+L(P.k2,P.f2):''));
+ q('#nr').setAttribute('d',L(P.s,P.p)+L(P.p,P.k)+L(P.k,P.f)+(P.e?L(P.s,P.e)+L(P.e,P.w):''));
+ const h=q('#hd');h.setAttribute('cx',P.h[0]);h.setAttribute('cy',P.h[1]);
+ const m=q('#mk');m.setAttribute('cx',(P.s[0]+P.p[0])/2);m.setAttribute('cy',(P.s[1]+P.p[1])/2);
+ q('#gd').setAttribute('d',P.g?L([P.g[0],P.g[1]],[P.g[2],P.g[3]]):'')}
+function playAnim(fr){
+ stopAnim();const n=fr.length-1,Tt=1.1,H=.35,per=Tt+H,t0=performance.now();
+ const f=now=>{if(!q('#fig')){AN=0;return}const u=(Math.max(0,now-t0)/1000*SPD)%(n*per),sg=Math.min(n-1,Math.floor(u/per)),r=u-sg*per;
+  drawFig(r<H?fr[sg]:lerpP(fr[sg],fr[sg+1],ease((r-H)/Tt)));AN=requestAnimationFrame(f)};
+ AN=requestAnimationFrame(f)}
+function figSvg(){return '<svg id="fig" class="fig" viewBox="0 0 240 140"><line class="fl" x1="10" y1="122" x2="230" y2="122"/><path id="gd" class="gd"/><circle id="mk" class="mk" r="9"/><path id="fr" class="far"/><path id="nr" class="near"/><circle id="hd" class="hd" r="9"/></svg>'}
 function dayInfo(ds){
  if(!S.cs)return{type:'rest',n:-1,k:-1,week:0};
  const n=diff(S.cs,ds);if(n<0)return{type:'rest',n,k:-1,week:0};
  const k=n%7,week=Math.floor(n/7)+1;
  if(k===6)return{type:'max',n,k,week};
  if(k%2===0)return{type:'train',n,k,week,i:k/2};
- return{type:'rest',n,k,week}}
+ return{type:'abs',n,k,week}}
 function planFor(inf){
+ if(inf.type==='abs')return planAbs();
  if(S.init||inf.type==='max')return{test:true,init:!!S.init,sets:[{max:1}],rest:0};
  const W=S.M,i=inf.i;
  return{test:false,day:i,sets:FR.map(f=>({r:rd(W*f*DM[i])})),rest:RS[i]+(S.mode==='mass'?30:0)}}
 function todayInfo(){return S.init?{type:'max',n:0,k:6,week:0}:dayInfo(fd())}
+function allDates(){return new Set(S.logs.map(l=>l.d).concat(S.ab.log.map(l=>l.d)))}
 function nextSched(t,logged){for(let j=1;j<=14;j++){const d=add(t,j);if(dayInfo(d).type!=='rest'&&!logged.has(d))return d}return null}
 function proj(){let M=Math.max(S.M,1),b=0;while(M<S.goal&&b<150){M+=Math.max(1,Math.ceil(M*.1));b++}return b}
 function level(m){return m<5?'Старт':m<15?'Базовый':m<30?'Средний':m<50?'Сильный':'Продвинутый'}
+const exLabel=(ex,v)=>EX[ex].kind==='time'?v+' с':v+' повт.';
 const IC={today:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',prog:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 function shell(h){
  root.className='';
@@ -157,47 +226,55 @@ function anim(){document.querySelectorAll('.st b,.big').forEach(e=>{const n=pars
 function ring(p){return `<div class="rg"><svg viewBox="0 0 100 100"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF3D"/><stop offset="1" stop-color="#8FD11F"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="fg" cx="50" cy="50" r="46" stroke-dasharray="${CI}" stroke-dashoffset="${CI*(1-p/100)}"/></svg></div>`}
 function setRing(p){const f=q('#fg');if(f)f.style.strokeDashoffset=CI*(1-Math.min(100,Math.max(0,p))/100)}
 function onboarding(){
- root.className='';root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><h1>Твой план отжиманий</h1><div class="m">Классические, от пола. Цикл на 7 дней: три тренировки через день и контрольный максимум на седьмой день.</div>
+ root.className='';root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><h1>Твой план тренировок</h1><div class="m">Цикл на 7 дней: отжимания через день, в дни между ними — пресс, на седьмой день контрольный максимум отжиманий.</div>
  <div class="card" style="margin-top:20px"><label class="f">Цель: отжиманий подряд</label><input id="goal" type="number" inputmode="numeric" value="200">
- <label class="f">Максимум сейчас (не знаешь — оставь пустым, пройдём тест)</label><input id="m" type="number" inputmode="numeric" placeholder="—">
+ <label class="f">Максимум отжиманий сейчас (не знаешь — оставь пустым, пройдём тест)</label><input id="m" type="number" inputmode="numeric" placeholder="—">
  <label class="f">Приоритет</label><select id="mode"><option value="mass">Мышечная масса + количество</option><option value="reps">Количество (выносливость)</option></select>
  <button data-a="setup">Начать</button></div></div>`}
 function home(){
  if(!S)return onboarding();
- clearInterval(timer);unwake();R=null;
+ clearInterval(timer);unwake();stopAnim();R=null;
  if(T==='prog')return prog();if(T==='set')return sett();
- const t=fd(),logged=new Set(S.logs.map(l=>l.d)),doneToday=logged.has(t),inf=todayInfo(),p=planFor(inf);
- const nx=nextSched(t,logged),active=inf.type!=='rest',due=!doneToday&&active;
- let tag,title,sub,sm='',pills='';
- if(S.init){tag='Старт';title='ТЕСТ';sub='Разомнись и сделай максимум с хорошей техникой — по нему построим план'}
- else if(inf.type==='max'){tag='Неделя '+inf.week+' · день 7';title='MAX';sub='Один подход — максимум с хорошей техникой. Результат определит нагрузку следующей недели'}
- else if(inf.type==='train'){tag='Неделя '+inf.week+' · день '+(inf.k+1);title=p.sets.length+' подходов';sub='Отдых '+p.rest+' с между подходами. Все подходы с запасом, без отказа';pills=p.sets.map(s=>`<div class="pill">${s.r}</div>`).join('')}
+ const t=fd(),all=allDates(),doneToday=all.has(t),inf=todayInfo();
+ const nx=nextSched(t,all),active=inf.type!=='rest',due=!doneToday&&active;
+ let tag,title,sub,sm='',pills='',extra='';
+ if(S.init){tag='Старт';title='ТЕСТ';sub='Разомнись и сделай максимум отжиманий с хорошей техникой — по нему построим план'}
+ else if(inf.type==='max'){tag='Неделя '+inf.week+' · день 7';title='MAX';sub='Один подход отжиманий — максимум с хорошей техникой. Результат определит нагрузку следующей недели'}
+ else if(inf.type==='train'){const p=planFor(inf);tag='Отжимания · неделя '+inf.week+' · день '+(inf.k+1);title=p.sets.length+' подходов';sub='Отдых '+p.rest+' с между подходами. Все подходы с запасом, без отказа';pills=p.sets.map(s=>`<div class="pill">${s.r}</div>`).join('')}
+ else if(inf.type==='abs'){const p=planAbs(),g={};p.sets.forEach(s=>{(g[s.ex]=g[s.ex]||{n:0,v:s.v,side:!!s.side}).n++});
+  tag='Пресс · неделя '+inf.week+' · день '+(inf.k+1);title='Комплекс '+p.cx;sm=' sm';sub='Упражнения и цели на сегодня. Цели растут автоматически, когда все подходы выполнены';
+  extra='<div style="margin-top:12px">'+Object.keys(g).map(ex=>`<div class="row"><span>${EX[ex].n}<small>${g[ex].n} подх.${g[ex].side?' (по сторонам)':''}${EX[ex].note?' · '+EX[ex].note:''}</small></span><b>${exLabel(ex,g[ex].v)}</b></div>`).join('')+'</div>'}
  else{tag=inf.n<0?'Цикл не начался':'Неделя '+inf.week+' · день '+(inf.k+1);title='ОТДЫХ';sub=nx?'Следующая тренировка — '+lb(nx):'Восстанавливайся'}
+ const what=inf.type==='abs'?'Пресс':inf.type==='max'?'Контрольный максимум':'Отжимания';
  let st;
  if(doneToday)st=`<div class="stt ok"><i></i><div><b>Сегодня выполнено ✓</b><span>${nx?'Следующая — '+lb(nx):'Отличная работа'}</span></div></div>`;
- else if(due)st=`<div class="stt due"><i></i><div><b>Сегодня тренировка не выполнена</b><span>${inf.type==='max'?'Контрольный максимум':'День '+(inf.k+1)+' цикла'}</span></div></div>`;
+ else if(due)st=`<div class="stt due"><i></i><div><b>Сегодня: ${what.toLowerCase()} — ещё не выполнено</b><span>День ${inf.k+1} цикла</span></div></div>`;
  else st=`<div class="stt"><i></i><div><b>День отдыха</b><span>${nx?'Следующая — '+lb(nx):'Следующий цикл скоро'}</span></div></div>`;
  let week='';
  if(S.cs&&!S.init){const w=Math.max(0,Math.floor(Math.max(0,diff(S.cs,t))/7)),base=add(S.cs,7*w);
-  week=Array.from({length:7},(_,i)=>{const ds=add(base,i),di=dayInfo(ds),dn=logged.has(ds);
-   const cls=(dn?'ok ':'')+(di.type==='train'?'tr ':di.type==='max'?'mxd ':'')+(ds===t?'now ':'')+(ds===t&&!dn&&di.type!=='rest'?'due ':'')+(ds<t&&!dn&&di.type!=='rest'?'miss':'');
-   return `<div class="${cls}"><span>${i+1}</span><i>${dn?'✓':di.type==='max'?'M':di.type==='train'?'●':'·'}</i></div>`}).join('')}
+  week=Array.from({length:7},(_,i)=>{const ds=add(base,i),di=dayInfo(ds),dn=all.has(ds);
+   const cls=(dn?'ok ':'')+(di.type==='train'?'tr ':di.type==='max'?'mxd ':di.type==='abs'?'ab ':'')+(ds===t?'now ':'')+(ds===t&&!dn&&di.type!=='rest'?'due ':'')+(ds<t&&!dn&&di.type!=='rest'?'miss':'');
+   return `<div class="${cls}"><span>${i+1}</span><i>${dn?'✓':di.type==='max'?'M':di.type==='train'?'●':di.type==='abs'?'П':'·'}</i></div>`}).join('')}
  const btn=doneToday?`<button class="s" style="opacity:.55">Выполнено сегодня ✓</button>`:(active?`<button data-a="start">Начать</button>`:'');
- const wk=S.logs.filter(l=>(new Date()-new Date(l.d))/864e5<=7).length;
+ const wk=S.logs.concat(S.ab.log).filter(l=>(new Date()-new Date(l.d))/864e5<=7).length;
  shell(`<div class="hd"><div class="logo">ОТЖИМАНИЯ</div><div class="m">${lb(t)}</div></div>
  ${st}${week?`<div class="wk">${week}</div>`:''}
- <div class="card hero"><span class="tag">${tag}</span><div class="big${sm}">${title}</div><div class="m">${sub}</div>${pills?`<div class="pills">${pills}</div>`:''}${btn}</div>
- <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум сейчас</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`)}
+ <div class="card hero"><span class="tag">${tag}</span><div class="big${sm}">${title}</div><div class="m">${sub}</div>${pills?`<div class="pills">${pills}</div>`:''}${extra}${btn}</div>
+ <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум отжиманий</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`)}
 function prog(){
  const pr=S.init?0:Math.min(100,Math.round(S.M/S.goal*100)),total=S.logs.reduce((a,l)=>a+l.total,0);
  const best=S.logs.reduce((a,l)=>Math.max(a,...l.sets),0);
  const hist=S.logs.slice(-10).reverse().map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.t==='test'?'контрольный максимум':l.sets.join(' · ')}</small></span><b>${l.t==='test'?l.max:l.total}</b></div>`).join('')||'<div class="m">Пока пусто — начни первую тренировку</div>';
+ const abh=S.ab.log.slice(-6).reverse().map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.ex.map(e=>e.n).join(' · ')}</small></span><b>${l.cx}</b></div>`).join('')||'<div class="m">Пока пусто</div>';
+ const abt=Object.keys(EX).map(k=>`<div class="row"><span>${EX[k].n}</span><b>${exLabel(k,S.ab.lv[k]||EX[k].start)}</b></div>`).join('');
  shell(`<div class="hd"><h1>Прогресс</h1></div>
  <div class="card hero"><div class="m">Путь к цели ${S.goal}</div><div class="big">${S.init?'—':S.M}</div><div class="bar"><i style="width:${pr}%"></i></div>
  <div class="m" style="margin-top:8px">${S.init?'Нужен стартовый тест':level(S.M)+' · '+pr+'% · ≈'+proj()+' нед. до цели*'}</div></div>
- <div class="stats"><div class="st"><b>${total}</b><span>всего повторений</span></div><div class="st"><b>${best}</b><span>лучший подход</span></div></div>
+ <div class="stats"><div class="st"><b>${total}</b><span>всего отжиманий</span></div><div class="st"><b>${best}</b><span>лучший подход</span></div></div>
  <h2>Рост максимума</h2><div class="card"><canvas id="ch" style="width:100%;height:160px"></canvas></div>
- <h2>История</h2><div class="card">${hist}</div>
+ <h2>История отжиманий</h2><div class="card">${hist}</div>
+ <h2>Пресс: текущие цели</h2><div class="card">${abt}</div>
+ <h2>Пресс: история</h2><div class="card">${abh}</div>
  <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawChart()}
 function drawChart(){
  const c=q('#ch');if(!c)return;const w=c.width=c.clientWidth*2,h=c.height=320,x=c.getContext('2d');
@@ -211,16 +288,18 @@ function drawChart(){
  x.font='bold 26px sans-serif';pts.forEach((v,i)=>{x.fillStyle='#0B0D10';x.beginPath();x.arc(X(i),Y(v),11,0,7);x.fill();x.strokeStyle='#C6FF3D';x.lineWidth=5;x.stroke();x.fillStyle='#fff';x.fillText(v,X(i)-12,Y(v)-24)})}
 function sett(){
  shell(`<div class="hd"><h1>Настройки</h1></div>
- <div class="card"><div class="sw"><div>Счёт носом<small>касание экрана = 1 повторение</small></div><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
- <div class="sw"><div>Упор на массу<small>отдых на 30 секунд длиннее</small></div><input type="checkbox" data-a="mode" ${S.mode==='mass'?'checked':''}></div></div>
+ <div class="card"><div class="sw"><div>Счёт носом<small>касание экрана = 1 отжимание</small></div><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
+ <div class="sw"><div>Упор на массу<small>отдых между подходами отжиманий на 30 с длиннее</small></div><input type="checkbox" data-a="mode" ${S.mode==='mass'?'checked':''}></div></div>
  <div class="card"><label class="f" style="margin-top:0">Цель, отжиманий подряд</label><input id="goal2" type="number" inputmode="numeric" value="${S.goal}"><button class="s" data-a="goal">Сохранить цель</button></div>
- <div class="card"><label class="f" style="margin-top:0">Дата дня 1 цикла (день 1 — тренировка, 7 — максимум)</label><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
+ <div class="card"><label class="f" style="margin-top:0">Дата дня 1 цикла (1, 3, 5 — отжимания; 2, 4, 6 — пресс; 7 — максимум)</label><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
  <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>`)}
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
 function sdots(){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':i===R.k?'n':''}"></i>`).join('')}</div>`}
 function setScreen(){
- clearInterval(timer);R.end=0;
- const s=R.p.sets[R.k];if(!s)return finish();R.n=0;root.className='run';
+ clearInterval(timer);stopAnim();R.end=0;
+ const s=R.p.sets[R.k];if(!s)return R.p.abs?finishAbs():finish();
+ if(s.ex)return absSet(s);
+ R.n=0;root.className='run';
  const title=s.max?'Максимум':('Подход '+(R.k+1)+' из '+R.p.sets.length);
  const hint=s.max?'Разомнись заранее. Отжимайся до техничного отказа, затем «Стоп»':'Цель: '+s.r+' повторений, с запасом';
  root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">${title}</h1><div class="m">${hint}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}
@@ -229,16 +308,42 @@ function setScreen(){
  <button data-a="done">${s.max?'Стоп — записать':'Готово'}</button>
  ${S.mode==='mass'&&!s.max?'<div class="m c" style="margin-top:12px">Опускайся 2–3 секунды, грудь почти до пола</div>':''}</div>`;
  if(S.nose)q('#pad').addEventListener('pointerdown',e=>{e.preventDefault();hit()})}
+function absSet(s){
+ const E=EX[s.ex],time=E.kind==='time';root.className='run';
+ const side=s.side?(s.side==='L'?' · левая сторона':' · правая сторона'):'';
+ const goal=time?s.v+' секунд':s.v+' повторений'+(E.note?' ('+E.note+')':'');
+ root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">${E.n}</h1><div class="m">Подход ${s.i} из ${s.n}${side}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}
+ <div class="card" style="padding:10px;margin-top:14px">${figSvg()}<button class="s mini" data-a="speed" id="spd">${SPD<1?'Обычная скорость':'Медленнее'}</button></div>
+ <ul class="cue">${E.cue.map(x=>'<li>'+x+'</li>').join('')}</ul>
+ <div class="c" style="margin-top:6px"><div class="cnt sm2" id="acnt">${time?'—':s.v}</div><div class="m" id="alab">${time?'Цель: '+goal:'Цель: '+goal}</div></div>
+ ${time?'<button class="s" data-a="absstop">Закончить раньше</button>':'<div class="g2"><button class="s" data-a="absless">Сделал(а) меньше</button><button data-a="absdone">Готово</button></div>'}</div>`;
+ playAnim(E.fr);
+ if(time){const t1=Date.now()+3000,end=t1+s.v*1000;let lb2=-1;R.t1=t1;
+  const tick=()=>{const now=Date.now(),a=q('#acnt'),l=q('#alab');if(!a){clearInterval(timer);return}
+   if(now<t1){const c=Math.ceil((t1-now)/1000);a.textContent=c;l.textContent='Займи позицию…';if(c!==lb2&&c<=3){lb2=c;beep(700)}}
+   else{const left=Math.ceil((end-now)/1000);a.textContent=Math.max(0,left);l.textContent='Держи положение';if(left<=0){clearInterval(timer);beep(1200,.3);endSetAbs(s.v)}}};
+  clearInterval(timer);timer=setInterval(tick,250);tick()}}
+function endSetAbs(v){clearInterval(timer);R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finishAbs();R.rt=R.p.rest;rest()}
+function finishAbs(){
+ clearInterval(timer);unwake();clearRun();stopAnim();
+ const sets=R.p.sets,res=R.res,t=fd(),by={};
+ sets.forEach((s,j)=>{const b=by[s.ex]=by[s.ex]||{tg:s.v,ok:true,vals:[]};b.vals.push(res[j]);if(res[j]<s.v)b.ok=false});
+ const lines=Object.keys(by).map(ex=>{const E=EX[ex],b=by[ex];let nv=b.tg;if(b.ok)nv=Math.min(E.max,b.tg+E.inc);S.ab.lv[ex]=nv;return{ex,n:E.n,vals:b.vals,next:nv,up:nv>b.tg}});
+ S.ab.log.push({d:t,cx:R.p.cx,ex:lines.map(l=>({n:l.n,v:l.vals}))});S.ab.n++;save();
+ const nx=nextSched(t,allDates());T='today';root.className='';
+ root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><div class="card hero" style="margin-top:20px"><span class="tag">Пресс · готово</span><div class="big sm">Комплекс ${R.p.cx}</div><div style="margin-top:10px">${lines.map(l=>`<div class="row"><span>${l.n}<small>${l.vals.join(' · ')}${EX[l.ex].kind==='time'?' с':''}</small></span><b>${l.up?'↑ ':''}${exLabel(l.ex,l.next)}</b></div>`).join('')}</div><div class="m" style="margin-top:12px">Цели в правой колонке — на следующий раз.${nx?' Следующая тренировка — '+lb(nx)+'.':''}</div></div><button data-a="home">Отлично</button></div>`;
+ beep(1000,.3);confetti()}
 function upd(){const s=R.p.sets[R.k],cn=q('#cnt');if(!cn)return;cn.textContent=R.n;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop');
  setRing(s.max?R.n/Math.max(1,S.M||R.n||1)*100:R.n/s.r*100)}
 function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
 function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();R.rt=R.p.rest;if(R.p.rest)rest();else{saveRun();setScreen()}}
 function rest(end){
  const nx=R.p.sets[R.k];root.className='run';let tot=R.rt||R.p.rest;
+ const nl=nx.ex?EX[nx.ex].n+' · '+exLabel(nx.ex,nx.v):(nx.max?'максимум':nx.r+' повт.');
  R.end=end||Date.now()+tot*1000;saveRun();
  const left=()=>Math.max(0,Math.ceil((R.end-Date.now())/1000));
  tot=Math.max(tot,left());
- root.innerHTML=`<div class="v"><div class="c m" style="margin-top:12px;letter-spacing:2px">ОТДЫХ</div>${sdots()}<div class="pad">${ring(100)}<div class="in"><div><div class="cnt" id="rc">${left()}</div><div class="m">дальше: ${nx.max?'максимум':nx.r+' повт.'}</div></div></div></div><div class="g2"><button class="s" data-a="plus30">+30 с</button><button data-a="skip">Готов</button></div></div>`;
+ root.innerHTML=`<div class="v"><div class="c m" style="margin-top:12px;letter-spacing:2px">ОТДЫХ</div>${sdots()}<div class="pad">${ring(100)}<div class="in"><div><div class="cnt" id="rc">${left()}</div><div class="m">дальше: ${nl}</div></div></div></div><div class="g2"><button class="s" data-a="plus30">+30 с</button><button data-a="skip">Готов</button></div></div>`;
  let lastBeep=-1;
  const up=()=>{const t=left();q('#rc').textContent=t;setRing(t/tot*100)};
  R.add=()=>{R.end+=30000;tot=Math.max(tot,left());saveRun();up()};
@@ -251,7 +356,7 @@ function finish(){
   if(S.init){S.init=false;S.base=last;S.cs=add(t,1);msg='Стартовый уровень: '+last+' — «'+level(last)+'». Цикл начнётся завтра.'}
   else msg=last>prev?'Новый рекорд: '+last+' (+'+(last-prev)+'). Нагрузка следующей недели пересчитана.':last===prev?'Результат без изменений. Нагрузка прежняя.':'Ниже прошлого — нагрузка следующей недели скорректирована.';
   if(last>=S.goal)msg='ЦЕЛЬ ДОСТИГНУТА: '+last+'! Поставь новую цель в настройках.'}
- else{S.logs.push({d:t,t:'train',sets,total});const l=new Set(S.logs.map(x=>x.d)),nx=nextSched(t,l);msg='Тренировка засчитана.'+(nx?' Следующая — '+lb(nx)+'.':'')}
+ else{S.logs.push({d:t,t:'train',sets,total});const nx=nextSched(t,allDates());msg='Тренировка засчитана.'+(nx?' Следующая — '+lb(nx)+'.':'')}
  save();T='today';root.className='';
  root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><div class="card hero c" style="margin-top:30px"><span class="tag">Готово</span><div class="big">${total}</div><div class="m">повторений за тренировку</div><div class="pills" style="justify-content:center">${sets.map(v=>`<div class="pill">${v}</div>`).join('')}</div><div style="margin-top:14px">${msg}</div></div><button data-a="home">Отлично</button></div>`;
  beep(1000,.3);confetti()}
@@ -259,21 +364,27 @@ function backup(){root.className='';root.innerHTML=`<div class="v"><div class="h
  <label class="f">Твои данные</label><textarea id="bk" rows="6">${JSON.stringify(S)}</textarea><button data-a="copy">Копировать</button>
  <label class="f">Восстановить из текста</label><textarea id="rs" rows="4"></textarea><button class="s" data-a="restore">Восстановить</button></div><button class="s" data-a="home">Назад</button></div>`}
 const A={
- setup(){const m=+q('#m').value||0;S={v:3,goal:+q('#goal').value||200,mode:q('#mode').value,nose:true,M:m,base:m,init:!m,cs:m?fd():null,tests:m?[{d:fd(),m}]:[],logs:[]};save();try{navigator.storage.persist()}catch(e){}home()},
- start(){const t=fd();if(S.logs.some(l=>l.d===t)){alert('Сегодня тренировка уже выполнена.');return}if(todayInfo().type==='rest'){alert('Сегодня день отдыха.');return}startSession()},home,backup,
+ setup(){const m=+q('#m').value||0;S={v:4,goal:+q('#goal').value||200,mode:q('#mode').value,nose:true,M:m,base:m,init:!m,cs:m?fd():null,tests:m?[{d:fd(),m}]:[],logs:[],ab:{n:0,lv:{},log:[]}};save();try{navigator.storage.persist()}catch(e){}home()},
+ start(){const t=fd(),inf=todayInfo();if(inf.type==='rest'){alert('Сегодня день отдыха.');return}
+  const done=inf.type==='abs'?S.ab.log.some(l=>l.d===t):S.logs.some(l=>l.d===t);
+  if(done){alert('Сегодня тренировка уже выполнена.');return}startSession()},home,backup,
  tab(el){T=el.dataset.t;home()},
- quit(){if(confirm('Прервать тренировку? Результат не сохранится.')){clearRun();T='today';home()}},
+ quit(){if(confirm('Прервать тренировку? Результат не сохранится.')){clearInterval(timer);stopAnim();clearRun();T='today';home()}},
  plus(){if(R){R.n++;upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
  undo(){if(R&&R.n>0){R.n--;upd()}},
  done(){const s=R.p.sets[R.k];let v=R.n;if(!S.nose&&!s.max&&v===0)v=s.r;endSet(v)},
  skip(){clearInterval(timer);setScreen()},plus30(){R.add()},
+ absdone(){endSetAbs(R.p.sets[R.k].v)},
+ absless(){const n=prompt('Сколько получилось?');if(n===null||n==='')return;endSetAbs(Math.max(0,Math.min(+n||0,R.p.sets[R.k].v-1)))},
+ absstop(){const s=R.p.sets[R.k],el=Math.round((Date.now()-(R.t1||Date.now()))/1000);endSetAbs(Math.max(0,Math.min(el,s.v-1)))},
+ speed(){SPD=SPD<1?1:.5;const b=q('#spd');if(b)b.textContent=SPD<1?'Обычная скорость':'Медленнее'},
  nose(e){S.nose=e.checked;save()},mode(e){S.mode=e.checked?'mass':'reps';save()},
  goal(){S.goal=+q('#goal2').value||S.goal;save();T='prog';home()},
  setcs(){const v=q('#cs').value;if(v){S.cs=v;save();T='today';home()}},
  cstoday(){S.cs=fd();save();T='today';home()},
  reset(){if(confirm('Удалить весь прогресс?')){S=null;clearRun();localStorage.removeItem(K);onboarding()}},
  copy(){const t=q('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}alert('Скопировано')},
- restore(){try{const d=JSON.parse(q('#rs').value);if(!d.logs||!d.tests)throw 0;S=d;save();T='today';home()}catch(e){alert('Неверный формат')}}
+ restore(){try{const d=JSON.parse(q('#rs').value);if(!d.logs||!d.tests)throw 0;if(!d.ab)d.ab={n:0,lv:{},log:[]};S=d;save();T='today';home()}catch(e){alert('Неверный формат')}}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a](el)});
 (function(){try{const r=JSON.parse(localStorage.getItem(KR));if(S&&r&&r.p&&Date.now()-r.ts<108e5){R={p:r.p,k:r.k,res:r.res,n:0,last:0};wake();if(r.end&&r.end>Date.now())rest(r.end);else setScreen();return}}catch(e){}home()})();
