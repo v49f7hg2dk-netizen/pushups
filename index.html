@@ -25,7 +25,7 @@ background:radial-gradient(700px 420px at 85% -5%,rgba(198,255,61,.12),transpare
 padding:env(safe-area-inset-top) 0 0}
 #app{max-width:480px;margin:0 auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom))}
 #app.run{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-#app .v{animation:none}
+#app.run .v{animation:enter .4s cubic-bezier(.2,.8,.2,1) both}
 #app:not(.run) .v>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 #app:not(.run) .v>*:nth-child(2){animation-delay:.06s}
 #app:not(.run) .v>*:nth-child(3){animation-delay:.12s}
@@ -99,7 +99,7 @@ nav button.on{color:var(--g)}nav svg{width:26px;height:26px;fill:none;stroke:cur
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top button{width:44px;height:44px;padding:0;margin:0;border-radius:50%;flex:none}
 .sdots{display:flex;gap:6px;margin:16px 0 0}.sdots i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.12)}.sdots i.d{background:var(--g)}.sdots i.n{background:#fff}
-.pad{min-height:50vh;display:grid;place-items:center;touch-action:none;margin:6px 0;position:relative}
+.pad{min-height:42vh;display:grid;place-items:center;touch-action:none;margin:6px 0;position:relative}
 .rg{position:relative;width:min(80vw,330px);aspect-ratio:1;filter:drop-shadow(0 0 26px rgba(198,255,61,.3));animation:breath 3s ease-in-out infinite}
 @keyframes breath{50%{filter:drop-shadow(0 0 44px rgba(198,255,61,.5))}}
 .rg svg{width:100%;height:100%;transform:rotate(-90deg)}.rg circle{fill:none;stroke-width:5;stroke-linecap:round}
@@ -116,6 +116,24 @@ svg.fig{width:100%;height:auto;display:block;border-radius:16px;background:rgba(
 .fig .mk{fill:rgba(198,255,61,.28);animation:mkp 1.6s ease-in-out infinite}
 @keyframes mkp{50%{r:13;opacity:.45}}
 .cue{margin:12px 4px 4px;padding-left:18px;color:var(--t2);font-size:14px}.cue li{margin:4px 0}
+@keyframes enter{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes figin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.v.leave{opacity:0;transform:scale(.96);transition:opacity .32s,transform .32s}
+.v.leave .rg{transform:scale(.25);transition:transform .32s}
+.figc{animation:figin .5s .1s cubic-bezier(.3,1.4,.5,1) both}
+#app.run .rg{width:min(66vw,280px)}
+.mf svg{max-height:120px}
+.hfig{margin:12px 0 2px;max-width:280px}
+svg.road{width:100%;height:auto;display:block}
+.rd0{fill:none;stroke:rgba(255,255,255,.07);stroke-width:26;stroke-linecap:round}
+.rd1{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2;stroke-dasharray:5 7}
+.rd2{fill:none;stroke:url(#rg2);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 0 6px rgba(198,255,61,.6))}
+.nd{fill:#0B0D10;stroke:rgba(255,255,255,.3);stroke-width:2.5;transition:fill .5s,stroke .5s}
+.nd.on{fill:#C6FF3D;stroke:#C6FF3D;filter:drop-shadow(0 0 8px rgba(198,255,61,.9))}
+.nl{fill:#8f9a8a;font:700 15px -apple-system,sans-serif;transition:fill .5s}.nl.on{fill:#fff}
+.rmk0{fill:rgba(198,255,61,.25);animation:mkp2 1.6s ease-in-out infinite}
+@keyframes mkp2{50%{r:19;opacity:.4}}
+.rmk1{fill:#fff;stroke:#C6FF3D;stroke-width:3}
 canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
@@ -151,6 +169,9 @@ const PL0={h:[166,72],s:[150,80],p:[103,94],k:[72,104],f:[46,112],e:[150,112],w:
 const PL1=Object.assign({},PL0,{h:[166,71],s:[150,79],p:[103,93],k:[72,103],g:[150,79,46,112]});
 const SP0={h:[66,74],s:[82,80],p:[130,104],k:[178,112],f:[208,112],e:[82,112],w:[98,112],e2:[82,60],w2:[82,40],g:[82,80,178,112]};
 const SP1=Object.assign({},SP0,{p:[130,96.6]});
+const PU0={h:[166,76],s:[150,82],p:[98,100],k:[72,109],f:[46,118],e:[150,101],w:[150,120],g:[150,82,46,118]};
+const PU1={h:[166,98],s:[150,104],p:[98,111],k:[72,114.5],f:[46,118],e:[128,108],w:[150,120],g:[150,104,46,118]};
+const PUF=[PU0,PU1];
 const EX={
  crunch:{n:'Скручивания',kind:'reps',start:10,max:30,inc:1,note:'',
   cue:['Руки скрещены на груди, стопы на полу','Выдох: медленно поднимай голову и плечи, пауза','Вдох: плавно опускайся, пресс остаётся напряжённым'],
@@ -193,10 +214,40 @@ function drawFig(P){
  const m=q('#mk');m.setAttribute('cx',(P.s[0]+P.p[0])/2);m.setAttribute('cy',(P.s[1]+P.p[1])/2);
  q('#gd').setAttribute('d',P.g?L([P.g[0],P.g[1]],[P.g[2],P.g[3]]):'')}
 function playAnim(fr){
- stopAnim();const n=fr.length-1,Tt=1.1,H=.35,per=Tt+H,t0=performance.now();
+ stopAnim();fr=fr.length===2?[fr[0],fr[1],fr[0]]:fr;const n=fr.length-1,Tt=1.1,H=.35,per=Tt+H,t0=performance.now();
  const f=now=>{if(!q('#fig')){AN=0;return}const u=(Math.max(0,now-t0)/1000*SPD)%(n*per),sg=Math.min(n-1,Math.floor(u/per)),r=u-sg*per;
   drawFig(r<H?fr[sg]:lerpP(fr[sg],fr[sg+1],ease((r-H)/Tt)));AN=requestAnimationFrame(f)};
  AN=requestAnimationFrame(f)}
+function repAnim(fr){stopAnim();const t0=performance.now(),D=900;
+ const f=now=>{if(!q('#fig')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D),u=k<.5?ease(k*2):ease((1-k)*2);drawFig(lerpP(fr[0],fr[1],u));if(k<1)AN=requestAnimationFrame(f);else{AN=0;drawFig(fr[0])}};
+ AN=requestAnimationFrame(f)}
+function go(){const v=q('.v');if(v)v.classList.add('leave');setTimeout(()=>{if(R)setScreen()},v?320:0)}
+function msList(){return[.125,.25,.5,.75,1].map(f=>Math.max(1,Math.round(S.goal*f)))}
+function bestMax(){return Math.max(S.M||0,...S.tests.map(t=>t.m))}
+function drawRoad(){
+ const svg=q('#road');if(!svg)return;
+ const ms=msList(),best=bestMax(),vs=[0].concat(ms),fs=[0,.2,.4,.6,.8,1];
+ const d='M150,345 C50,325 50,285 150,265 S250,205 150,185 S50,125 150,105 S250,45 150,25';
+ let pf=1;for(let i=0;i<5;i++){if(best<=vs[i+1]){pf=fs[i]+(fs[i+1]-fs[i])*Math.max(0,(best-vs[i])/(vs[i+1]-vs[i]));break}}
+ svg.innerHTML='<defs><linearGradient id="rg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8FD11F"/><stop offset="1" stop-color="#C6FF3D"/></linearGradient></defs><path class="rd0" d="'+d+'"/><path class="rd1" d="'+d+'"/><path id="rd2" class="rd2" d="'+d+'"/><g id="rdn"></g><g id="rmk"><circle class="rmk0" r="14"/><circle class="rmk1" r="7"/></g>';
+ const p=q('#rd2'),L=p.getTotalLength(),g=q('#rdn'),NS='http://www.w3.org/2000/svg';
+ p.style.strokeDasharray=L;p.style.strokeDashoffset=L;
+ for(let i=0;i<6;i++){
+  const pt=p.getPointAtLength(L*fs[i]),lit=i===0||best>=ms[i-1],left=pt.x>=150;
+  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('r',11);c.setAttribute('class','nd');c.style.transitionDelay=(fs[i]*1.4)+'s';
+  const t=document.createElementNS(NS,'text');t.setAttribute('x',left?pt.x-18:pt.x+18);t.setAttribute('y',pt.y+5);t.setAttribute('text-anchor',left?'end':'start');t.setAttribute('class','nl');t.style.transitionDelay=(fs[i]*1.4)+'s';
+  t.textContent=i===0?'старт':(i===5?ms[4]+' ★':ms[i-1]);
+  g.appendChild(c);g.appendChild(t);
+  if(lit)setTimeout(()=>{c.classList.add('on');t.classList.add('on')},60);
+ }
+ const mk=q('#rmk'),place=u=>{const pt=p.getPointAtLength(L*u);mk.setAttribute('transform','translate('+pt.x+','+pt.y+')')};
+ place(0);
+ setTimeout(()=>{p.style.strokeDashoffset=L*(1-pf)},60);
+ const t0=performance.now();
+ const f=now=>{if(!q('#rmk'))return;const k=Math.min(1,Math.max(0,now-t0-60)/1400);place(pf*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};
+ requestAnimationFrame(f);
+ const nx=ms.find(m=>m>best),cap=q('#roadn');
+ if(cap)cap.textContent=nx?'Следующая точка — '+nx+'. Осталось +'+(nx-best)+' к максимуму.':'Все точки зажжены. Цель достигнута!'}
 function figSvg(){return '<svg id="fig" class="fig" viewBox="0 0 240 140"><line class="fl" x1="10" y1="122" x2="230" y2="122"/><path id="gd" class="gd"/><circle id="mk" class="mk" r="9"/><path id="fr" class="far"/><path id="nr" class="near"/><circle id="hd" class="hd" r="9"/></svg>'}
 function dayInfo(ds){
  if(!S.cs)return{type:'rest',n:-1,k:-1,week:0};
@@ -204,7 +255,8 @@ function dayInfo(ds){
  const k=n%7,week=Math.floor(n/7)+1;
  if(k===6)return{type:'max',n,k,week};
  if(k%2===0)return{type:'train',n,k,week,i:k/2};
- return{type:'abs',n,k,week}}
+ if(k===1||k===3)return{type:'abs',n,k,week};
+ return{type:'rest',n,k,week}}
 function planFor(inf){
  if(inf.type==='abs')return planAbs();
  if(S.init||inf.type==='max')return{test:true,init:!!S.init,sets:[{max:1}],rest:0};
@@ -226,7 +278,7 @@ function anim(){document.querySelectorAll('.st b,.big').forEach(e=>{const n=pars
 function ring(p){return `<div class="rg"><svg viewBox="0 0 100 100"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF3D"/><stop offset="1" stop-color="#8FD11F"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="fg" cx="50" cy="50" r="46" stroke-dasharray="${CI}" stroke-dashoffset="${CI*(1-p/100)}"/></svg></div>`}
 function setRing(p){const f=q('#fg');if(f)f.style.strokeDashoffset=CI*(1-Math.min(100,Math.max(0,p))/100)}
 function onboarding(){
- root.className='';root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><h1>Твой план тренировок</h1><div class="m">Цикл на 7 дней: отжимания через день, в дни между ними — пресс, на седьмой день контрольный максимум отжиманий.</div>
+ root.className='';root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><h1>Твой план тренировок</h1><div class="m">Цикл на 7 дней: отжимания через день, пресс в два дня между ними, один день отдыха перед максимумом и контрольный максимум отжиманий на седьмой день.</div>
  <div class="card" style="margin-top:20px"><label class="f">Цель: отжиманий подряд</label><input id="goal" type="number" inputmode="numeric" value="200">
  <label class="f">Максимум отжиманий сейчас (не знаешь — оставь пустым, пройдём тест)</label><input id="m" type="number" inputmode="numeric" placeholder="—">
  <label class="f">Приоритет</label><select id="mode"><option value="mass">Мышечная масса + количество</option><option value="reps">Количество (выносливость)</option></select>
@@ -255,12 +307,13 @@ function home(){
   week=Array.from({length:7},(_,i)=>{const ds=add(base,i),di=dayInfo(ds),dn=all.has(ds);
    const cls=(dn?'ok ':'')+(di.type==='train'?'tr ':di.type==='max'?'mxd ':di.type==='abs'?'ab ':'')+(ds===t?'now ':'')+(ds===t&&!dn&&di.type!=='rest'?'due ':'')+(ds<t&&!dn&&di.type!=='rest'?'miss':'');
    return `<div class="${cls}"><span>${i+1}</span><i>${dn?'✓':di.type==='max'?'M':di.type==='train'?'●':di.type==='abs'?'П':'·'}</i></div>`}).join('')}
+ const hf=inf.type==='abs'?EX[CX[planAbs().cx][0]].fr:inf.type==='rest'?[EX.crunch.fr[0],EX.crunch.fr[0]]:PUF;
  const btn=doneToday?`<button class="s" style="opacity:.55">Выполнено сегодня ✓</button>`:(active?`<button data-a="start">Начать</button>`:'');
  const wk=S.logs.concat(S.ab.log).filter(l=>(new Date()-new Date(l.d))/864e5<=7).length;
  shell(`<div class="hd"><div class="logo">ОТЖИМАНИЯ</div><div class="m">${lb(t)}</div></div>
  ${st}${week?`<div class="wk">${week}</div>`:''}
- <div class="card hero"><span class="tag">${tag}</span><div class="big${sm}">${title}</div><div class="m">${sub}</div>${pills?`<div class="pills">${pills}</div>`:''}${extra}${btn}</div>
- <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум отжиманий</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`)}
+ <div class="card hero"><span class="tag">${tag}</span><div class="big${sm}">${title}</div><div class="m">${sub}</div><div class="hfig">${figSvg()}</div>${pills?`<div class="pills">${pills}</div>`:''}${extra}${btn}</div>
+ <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум отжиманий</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`);playAnim(hf)}
 function prog(){
  const pr=S.init?0:Math.min(100,Math.round(S.M/S.goal*100)),total=S.logs.reduce((a,l)=>a+l.total,0);
  const best=S.logs.reduce((a,l)=>Math.max(a,...l.sets),0);
@@ -271,11 +324,12 @@ function prog(){
  <div class="card hero"><div class="m">Путь к цели ${S.goal}</div><div class="big">${S.init?'—':S.M}</div><div class="bar"><i style="width:${pr}%"></i></div>
  <div class="m" style="margin-top:8px">${S.init?'Нужен стартовый тест':level(S.M)+' · '+pr+'% · ≈'+proj()+' нед. до цели*'}</div></div>
  <div class="stats"><div class="st"><b>${total}</b><span>всего отжиманий</span></div><div class="st"><b>${best}</b><span>лучший подход</span></div></div>
+ <h2>Дорога к цели</h2><div class="card"><svg id="road" class="road" viewBox="0 0 300 370"></svg><div class="m c" id="roadn"></div></div>
  <h2>Рост максимума</h2><div class="card"><canvas id="ch" style="width:100%;height:160px"></canvas></div>
  <h2>История отжиманий</h2><div class="card">${hist}</div>
  <h2>Пресс: текущие цели</h2><div class="card">${abt}</div>
  <h2>Пресс: история</h2><div class="card">${abh}</div>
- <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawChart()}
+ <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawChart();drawRoad()}
 function drawChart(){
  const c=q('#ch');if(!c)return;const w=c.width=c.clientWidth*2,h=c.height=320,x=c.getContext('2d');
  const pts=S.tests.map(t=>t.m);if(!pts.length){x.fillStyle='#8f9a8a';x.font='28px sans-serif';x.fillText('Данные появятся после теста',10,170);return}
@@ -291,7 +345,7 @@ function sett(){
  <div class="card"><div class="sw"><div>Счёт носом<small>касание экрана = 1 отжимание</small></div><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
  <div class="sw"><div>Упор на массу<small>отдых между подходами отжиманий на 30 с длиннее</small></div><input type="checkbox" data-a="mode" ${S.mode==='mass'?'checked':''}></div></div>
  <div class="card"><label class="f" style="margin-top:0">Цель, отжиманий подряд</label><input id="goal2" type="number" inputmode="numeric" value="${S.goal}"><button class="s" data-a="goal">Сохранить цель</button></div>
- <div class="card"><label class="f" style="margin-top:0">Дата дня 1 цикла (1, 3, 5 — отжимания; 2, 4, 6 — пресс; 7 — максимум)</label><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
+ <div class="card"><label class="f" style="margin-top:0">Дата дня 1 цикла (1, 3, 5 — отжимания; 2 и 4 — пресс; 6 — отдых; 7 — максимум)</label><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
  <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>`)}
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
 function sdots(){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':i===R.k?'n':''}"></i>`).join('')}</div>`}
@@ -303,17 +357,19 @@ function setScreen(){
  const title=s.max?'Максимум':('Подход '+(R.k+1)+' из '+R.p.sets.length);
  const hint=s.max?'Разомнись заранее. Отжимайся до техничного отказа, затем «Стоп»':'Цель: '+s.r+' повторений, с запасом';
  root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">${title}</h1><div class="m">${hint}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}
+ <div class="card figc" style="padding:6px;margin:12px 0 0"><div class="mf">${figSvg()}</div></div>
  <div class="pad" id="pad">${ring(0)}<div class="in"><div><div class="cnt" id="cnt">0</div><div class="m">${S.nose?'касайся экрана носом':'отмечай кнопками'}</div></div></div></div>
  <div class="g2"><button class="s" data-a="undo">−1</button><button class="s" data-a="plus">+1</button></div>
  <button data-a="done">${s.max?'Стоп — записать':'Готово'}</button>
  ${S.mode==='mass'&&!s.max?'<div class="m c" style="margin-top:12px">Опускайся 2–3 секунды, грудь почти до пола</div>':''}</div>`;
+ drawFig(PUF[0]);
  if(S.nose)q('#pad').addEventListener('pointerdown',e=>{e.preventDefault();hit()})}
 function absSet(s){
  const E=EX[s.ex],time=E.kind==='time';root.className='run';
  const side=s.side?(s.side==='L'?' · левая сторона':' · правая сторона'):'';
  const goal=time?s.v+' секунд':s.v+' повторений'+(E.note?' ('+E.note+')':'');
  root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">${E.n}</h1><div class="m">Подход ${s.i} из ${s.n}${side}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}
- <div class="card" style="padding:10px;margin-top:14px">${figSvg()}<button class="s mini" data-a="speed" id="spd">${SPD<1?'Обычная скорость':'Медленнее'}</button></div>
+ <div class="card figc" style="padding:10px;margin-top:14px">${figSvg()}<button class="s mini" data-a="speed" id="spd">${SPD<1?'Обычная скорость':'Медленнее'}</button></div>
  <ul class="cue">${E.cue.map(x=>'<li>'+x+'</li>').join('')}</ul>
  <div class="c" style="margin-top:6px"><div class="cnt sm2" id="acnt">${time?'—':s.v}</div><div class="m" id="alab">${time?'Цель: '+goal:'Цель: '+goal}</div></div>
  ${time?'<button class="s" data-a="absstop">Закончить раньше</button>':'<div class="g2"><button class="s" data-a="absless">Сделал(а) меньше</button><button data-a="absdone">Готово</button></div>'}</div>`;
@@ -335,7 +391,7 @@ function finishAbs(){
  beep(1000,.3);confetti()}
 function upd(){const s=R.p.sets[R.k],cn=q('#cnt');if(!cn)return;cn.textContent=R.n;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop');
  setRing(s.max?R.n/Math.max(1,S.M||R.n||1)*100:R.n/s.r*100)}
-function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
+function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();repAnim(PUF);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
 function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();R.rt=R.p.rest;if(R.p.rest)rest();else{saveRun();setScreen()}}
 function rest(end){
  const nx=R.p.sets[R.k];root.className='run';let tot=R.rt||R.p.rest;
@@ -347,15 +403,16 @@ function rest(end){
  let lastBeep=-1;
  const up=()=>{const t=left();q('#rc').textContent=t;setRing(t/tot*100)};
  R.add=()=>{R.end+=30000;tot=Math.max(tot,left());saveRun();up()};
- const tick=()=>{const t=left();if(t<=0){clearInterval(timer);beep(1200,.3);setScreen();return}if(t<=3&&t!==lastBeep){lastBeep=t;beep(700)}up()};
+ const tick=()=>{const t=left();if(t<=0){clearInterval(timer);beep(1200,.3);go();return}if(t<=3&&t!==lastBeep){lastBeep=t;beep(700)}up()};
  clearInterval(timer);timer=setInterval(tick,250);tick()}
 function finish(){
  clearInterval(timer);unwake();clearRun();const sets=R.res,total=sum(sets),test=R.p.test,last=sets[sets.length-1];
  let msg='';const t=fd();
- if(test){const prev=S.M;S.M=last;S.tests.push({d:t,m:last});S.logs.push({d:t,t:'test',sets,total,max:last});
+ if(test){const pb=bestMax(),prev=S.M;S.M=last;S.tests.push({d:t,m:last});S.logs.push({d:t,t:'test',sets,total,max:last});
   if(S.init){S.init=false;S.base=last;S.cs=add(t,1);msg='Стартовый уровень: '+last+' — «'+level(last)+'». Цикл начнётся завтра.'}
   else msg=last>prev?'Новый рекорд: '+last+' (+'+(last-prev)+'). Нагрузка следующей недели пересчитана.':last===prev?'Результат без изменений. Нагрузка прежняя.':'Ниже прошлого — нагрузка следующей недели скорректирована.';
-  if(last>=S.goal)msg='ЦЕЛЬ ДОСТИГНУТА: '+last+'! Поставь новую цель в настройках.'}
+  if(last>=S.goal)msg='ЦЕЛЬ ДОСТИГНУТА: '+last+'! Поставь новую цель в настройках.';
+  else{const cr=msList().filter(m=>pb<m&&last>=m);if(cr.length)msg+=' На дороге зажглась точка '+cr[cr.length-1]+'.'}}
  else{S.logs.push({d:t,t:'train',sets,total});const nx=nextSched(t,allDates());msg='Тренировка засчитана.'+(nx?' Следующая — '+lb(nx)+'.':'')}
  save();T='today';root.className='';
  root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><div class="card hero c" style="margin-top:30px"><span class="tag">Готово</span><div class="big">${total}</div><div class="m">повторений за тренировку</div><div class="pills" style="justify-content:center">${sets.map(v=>`<div class="pill">${v}</div>`).join('')}</div><div style="margin-top:14px">${msg}</div></div><button data-a="home">Отлично</button></div>`;
@@ -370,10 +427,10 @@ const A={
   if(done){alert('Сегодня тренировка уже выполнена.');return}startSession()},home,backup,
  tab(el){T=el.dataset.t;home()},
  quit(){if(confirm('Прервать тренировку? Результат не сохранится.')){clearInterval(timer);stopAnim();clearRun();T='today';home()}},
- plus(){if(R){R.n++;upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
+ plus(){if(R){R.n++;upd();repAnim(PUF);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
  undo(){if(R&&R.n>0){R.n--;upd()}},
  done(){const s=R.p.sets[R.k];let v=R.n;if(!S.nose&&!s.max&&v===0)v=s.r;endSet(v)},
- skip(){clearInterval(timer);setScreen()},plus30(){R.add()},
+ skip(){clearInterval(timer);go()},plus30(){R.add()},
  absdone(){endSetAbs(R.p.sets[R.k].v)},
  absless(){const n=prompt('Сколько получилось?');if(n===null||n==='')return;endSetAbs(Math.max(0,Math.min(+n||0,R.p.sets[R.k].v-1)))},
  absstop(){const s=R.p.sets[R.k],el=Math.round((Date.now()-(R.t1||Date.now()))/1000);endSetAbs(Math.max(0,Math.min(el,s.v-1)))},
