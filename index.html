@@ -86,7 +86,8 @@ button.mini{width:auto;padding:8px 14px;font-size:13px;margin:10px 0 0;border-ra
 .wk .due i{border-color:#ffb86b;color:#ffb86b;animation:dot .5s cubic-bezier(.3,1.6,.5,1) .7s both,blink 1.4s 1.2s infinite}
 .wk .now span{color:#fff;font-weight:700}
 label.f{display:block;margin:14px 0 6px;color:var(--t2);font-size:13px}
-input[type=number],input[type=date],select,textarea{width:100%;padding:15px;font-size:18px;border-radius:16px;border:1px solid var(--b);background:rgba(0,0,0,.4);color:#fff;font-family:inherit;-webkit-user-select:text;user-select:text;outline:0}
+input[type=number],input[type=date],select,textarea{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;padding:15px;font-size:18px;border-radius:16px;border:1px solid var(--b);background:rgba(0,0,0,.4);color:#fff;font-family:inherit;-webkit-user-select:text;user-select:text;outline:0}
+input[type=date]{text-align:center}
 input[type=number]:focus,textarea:focus{border-color:var(--g)}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:12px}.sw small{display:block;color:var(--t2);font-size:12px}
 .sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;transition:background .25s;margin:0}
@@ -150,7 +151,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v21';
+const VER='v22';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
