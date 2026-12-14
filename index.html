@@ -150,7 +150,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v20';
+const VER='v21';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -434,7 +434,7 @@ function sett(){
  <div class="card"><div class="sw"><div>Счёт носом<small>касание экрана = 1 отжимание</small></div><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
  <div class="sw"><div>Упор на массу<small>отдых между подходами отжиманий на 30 с длиннее</small></div><input type="checkbox" data-a="mode" ${S.mode==='mass'?'checked':''}></div></div>
  <div class="card"><label class="f" style="margin-top:0">Цель, отжиманий подряд</label><input id="goal2" type="number" inputmode="numeric" value="${S.goal}"><button class="s" data-a="goal">Сохранить цель</button></div>
- <div class="card"><label class="f" style="margin-top:0">Дата дня 1 цикла (1, 3, 5 — отжимания; 2 и 4 — пресс; 6 — отдых; 7 — максимум)</label><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
+ <div class="card"><div style="font-weight:700;font-size:15px;margin-bottom:4px">Начало 7-дневного цикла</div><div class="m" style="font-size:12px;margin-bottom:12px;line-height:1.4">1, 3, 5 — отжимания · 2, 4 — пресс<br>6 — отдых · 7 — контрольный тест</div><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
  <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>
  <div class="card"><div class="m">Версия приложения: ${VER}</div><div class="m" style="margin-top:8px">Картинки: <span id="imst">${imgInfo()}</span><br>Адрес: ${location.href.split("?")[0]}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`)}
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
