@@ -150,7 +150,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v17';
+const VER='v18';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -296,8 +296,8 @@ function playFig(X,st){
  const sv=q('#fig'),bx=q('#imf');if(!sv)return;
  if(!IMGOK[X.key]||!bx){if(bx)bx.style.display='none';sv.style.display='block';return st?(fitView(X),drawFig(X.b(X.fr[0]))):playAnim(X)}
  sv.style.display='none';bx.style.display='block';
- bx.innerHTML=IMG[X.key].map(n=>'<img src="'+IMGURL[n]+'" alt="">').join('');
- const L=Array.prototype.slice.call(bx.children),seq=SEQ[X.key];
+ bx.innerHTML=(IMGUSE[X.key]||IMG[X.key]).map(n=>'<img src="'+IMGURL[n]+'" alt="">').join('');
+ const L=Array.prototype.slice.call(bx.children),seq=getSeq(X.key);
  bx.classList.toggle('br',seq.length<2&&!st);
  if(st||seq.length<2){L.forEach((im,i)=>{im.style.opacity=i===seq[0]?1:0});return}
  const fl=seq.length>5,n=seq.length-1,Tt=fl?.32:1.1,H=fl?0:.35,per=Tt+H,t0=performance.now();
@@ -307,14 +307,15 @@ function playFig(X,st){
 function staticFig(X){playFig(X,true)}
 function repFig(X){
  if(!IMGOK[X.key]||!q('#imf')||q('#imf').style.display==='none')return repAnim(X);
- stopAnim();const L=Array.prototype.slice.call(q('#imf').children);if(L.length<2)return;const t0=performance.now(),D=900,sq=SEQ[X.key];
+ stopAnim();const L=Array.prototype.slice.call(q('#imf').children);if(L.length<2)return;const t0=performance.now(),D=900,sq=getSeq(X.key);
  if(sq.length>5){const D2=1200,g=now=>{if(!q('#imf')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D2),ix=sq[Math.min(sq.length-1,Math.floor(k*sq.length))];L.forEach((im,i)=>{im.style.opacity=i===ix?1:0});if(k<1)AN=requestAnimationFrame(g);else{AN=0;L.forEach((im,i)=>{im.style.opacity=i===0?1:0})}};AN=requestAnimationFrame(g);return}
  const f=now=>{if(!q('#imf')){AN=0;return}const k=Math.min(1,Math.max(0,now-t0)/D),u=k<.5?ease(k*2):ease((1-k)*2);L[0].style.opacity=1;L[1].style.zIndex=2;L[1].style.opacity=u;if(k<1)AN=requestAnimationFrame(f);else{AN=0;L[1].style.opacity=0}};
  AN=requestAnimationFrame(f)}
 const IMGURL={},IMGMISS=[];
 function tryImg(nm,cb){const c=['img/'+nm+'.png','img/'+nm+'.PNG',nm+'.png',nm+'.PNG'];let i=0;const nx=()=>{if(i>=c.length){IMGMISS.push(nm);return cb(false)}const u=c[i++]+'?v='+VER,im=new Image();im.onload=()=>{IMGURL[nm]=u;cb(true)};im.onerror=nx;im.src=u};nx()}
 const IMGST={};
-function loadKey(k,done){if(IMGST[k])return;IMGST[k]=1;let n=0,bad=0;IMG[k].forEach(nm=>tryImg(nm,ok=>{if(ok)n++;else bad++;if(n+bad===IMG[k].length){if(!bad){IMGOK[k]=true;if(CURK===k&&CURX&&q('#imf'))playFig(CURX,CURST)}if(done)done()}}))}
+const IMGUSE={},SEQX={};const getSeq=k=>SEQX[k]||SEQ[k];
+function loadKey(k,done){if(IMGST[k])return;IMGST[k]=1;const L=IMG[k],r=[];let c=0;L.forEach((nm,i)=>tryImg(nm,ok=>{r[i]=ok;if(++c===L.length){let f=L.filter((_,j)=>r[j]);if(f.length){if(f.length<L.length){if(f.length>2)f=[f[0],f[f.length-1]];SEQX[k]=f.length>1?[0,1,0]:[0]}IMGUSE[k]=f;IMGOK[k]=true;if(CURK===k&&CURX&&q('#imf'))playFig(CURX,CURST)}if(done)done()}}))}
 function preload(){const ks=Object.keys(IMG);const nx=()=>{while(ks.length&&IMGST[ks[0]])ks.shift();const k=ks.shift();if(k)loadKey(k,nx)};nx()}
 function imgInfo(){return Object.keys(IMG).map(k=>k+(IMGOK[k]?' ✓':IMGST[k]?' …':' —')).join(', ')+(IMGMISS.length?'<br>Не найдены: '+IMGMISS.join(', '):'')}
 setInterval(()=>{const e=q('#imst');if(e)e.innerHTML=imgInfo()},600);
