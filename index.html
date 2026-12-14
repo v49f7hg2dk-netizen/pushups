@@ -19,12 +19,11 @@ document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(
 <style>
 :root{--g:#C6FF3D;--c:#8FD11F;--bg:#0B0D10;--l:rgba(255,255,255,.07);--b:rgba(255,255,255,.10);--t2:#8f9a8a;--grad:linear-gradient(135deg,#C6FF3D,#8FD11F)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;background:var(--bg)}
+html,body{margin:0;padding:0;background:var(--bg)}
 body{min-height:100vh;color:#f1f5ea;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;
-background:radial-gradient(700px 420px at 85% -5%,rgba(198,255,61,.12),transparent 60%),radial-gradient(600px 380px at -10% 10%,rgba(143,209,31,.08),transparent 60%),var(--bg) fixed;
-padding:env(safe-area-inset-top) 0 0}
-#app{max-width:480px;margin:0 auto;padding:18px 18px calc(96px + env(safe-area-inset-bottom))}
-#app.run{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+background:radial-gradient(700px 420px at 85% -5%,rgba(198,255,61,.12),transparent 60%),radial-gradient(600px 380px at -10% 10%,rgba(143,209,31,.08),transparent 60%),var(--bg) fixed}
+#app{max-width:480px;margin:0 auto;padding:max(18px,calc(env(safe-area-inset-top, 0px) + 12px)) 18px calc(96px + env(safe-area-inset-bottom, 0px))}
+#app.run{padding-top:max(24px,calc(env(safe-area-inset-top, 0px) + 14px));padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))}
 #app.run .v{animation:enter .4s cubic-bezier(.2,.8,.2,1) backwards}
 #app:not(.run) .v>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 #app:not(.run) .v>*:nth-child(2){animation-delay:.06s}
@@ -151,7 +150,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v22';
+const VER='v23';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -441,7 +440,7 @@ function sett(){
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
 function sdots(){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':i===R.k?'n':''}"></i>`).join('')}</div>`}
 function setScreen(){
- clearInterval(timer);stopAnim();R.end=0;
+ window.scrollTo(0,0);clearInterval(timer);stopAnim();R.end=0;
  const s=R.p.sets[R.k];if(!s)return R.p.abs?finishAbs():finish();
  if(s.ex)return absSet(s);
  R.n=0;root.className='run';
@@ -456,7 +455,7 @@ function setScreen(){
  playFig(PU);
  if(S.nose)q('#pad').addEventListener('pointerdown',e=>{e.preventDefault();hit()})}
 function absSet(s){
- const E=EX[s.ex],time=E.kind==='time';root.className='run';
+ window.scrollTo(0,0);const E=EX[s.ex],time=E.kind==='time';root.className='run';
  const side=s.side?(s.side==='L'?' · левая сторона':' · правая сторона'):'';
  const goal=time?s.v+' секунд':s.v+' повторений'+(E.note?' ('+E.note+')':'');
  root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">${E.n}</h1><div class="m">Подход ${s.i} из ${s.n}${side}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}
@@ -487,7 +486,7 @@ function upd(){const s=R.p.sets[R.k],cn=q('#cnt');if(!cn)return;cn.textContent=R
 function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
 function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();R.rt=R.p.rest;if(R.p.rest)rest();else{saveRun();setScreen()}}
 function rest(end){
- const nx=R.p.sets[R.k];root.className='run';let tot=R.rt||R.p.rest;
+ window.scrollTo(0,0);const nx=R.p.sets[R.k];root.className='run';let tot=R.rt||R.p.rest;
  const nl=nx.ex?EX[nx.ex].n+' · '+exLabel(nx.ex,nx.v):(nx.max?'максимум':nx.r+' повт.');
  R.end=end||Date.now()+tot*1000;saveRun();
  const left=()=>Math.max(0,Math.ceil((R.end-Date.now())/1000));
