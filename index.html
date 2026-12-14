@@ -150,7 +150,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v18';
+const VER='v20';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -221,8 +221,8 @@ const EX={
   cue:['Лёжа на животе, руки вытянуты вперёд','Одновременно подними руки, грудь и ноги','Удержи 2 секунды, опустись без рывка'],
   b:suB,fr:[{lf:0},{lf:1}]}
 };
-const IMG={pushup:['pushup-1','pushup-3','pushup-4','pushup-5','pushup-2'],crunch:['crunch-1','crunch-2'],reverse:['reverse-1','reverse-2'],bridge:['bridge-1','bridge-2'],birddog:['birddog-1','birddog-2','birddog-3'],plank:['plank-1'],sideplank:['sideplank-1'],superman:['superman-1','superman-2']};
-const SEQ={pushup:[0,1,2,3,4,3,2,1,0],crunch:[0,1,0],reverse:[0,1,0],bridge:[0,1,0],birddog:[0,1,0,2,0],plank:[0],sideplank:[0],superman:[0,1,0]};
+const IMG={pushup:['pushup-1','pushup-2'],crunch:['crunch-1','crunch-2'],reverse:['reverse-1','reverse-2'],bridge:['bridge-1','bridge-2'],birddog:['birddog-1','birddog-2','birddog-3'],plank:['plank-1'],sideplank:['sideplank-1'],superman:['superman-1','superman-2']};
+const SEQ={pushup:[0,1,0],crunch:[0,1,0],reverse:[0,1,0],bridge:[0,1,0],birddog:[0,1,0,2,0],plank:[0],sideplank:[0],superman:[0,1,0]};
 const IMGOK={};let CURK=null,CURX=null,CURST=false;
 PU.key='pushup';Object.keys(EX).forEach(k=>{EX[k].key=k});
 const CX={A:['crunch','birddog','plank'],B:['reverse','bridge','sideplank'],C:['crunch','superman','plank']};
@@ -300,7 +300,7 @@ function playFig(X,st){
  const L=Array.prototype.slice.call(bx.children),seq=getSeq(X.key);
  bx.classList.toggle('br',seq.length<2&&!st);
  if(st||seq.length<2){L.forEach((im,i)=>{im.style.opacity=i===seq[0]?1:0});return}
- const fl=seq.length>5,n=seq.length-1,Tt=fl?.32:1.1,H=fl?0:.35,per=Tt+H,t0=performance.now();
+ const n=seq.length-1,Tt=1.2,H=.4,per=Tt+H,t0=performance.now();
  const f=now=>{if(!q('#imf')){AN=0;return}const u=(Math.max(0,now-t0)/1000*SPD)%(n*per),sg=Math.min(n-1,Math.floor(u/per)),r=u-sg*per,a=seq[sg],b=seq[sg+1],k=r<H?0:ease((r-H)/Tt);
   L.forEach((im,i)=>{im.style.opacity=i===a?1:(i===b?k:0);im.style.zIndex=i===b?2:1});AN=requestAnimationFrame(f)};
  AN=requestAnimationFrame(f)}
@@ -452,7 +452,7 @@ function setScreen(){
  <div class="g2"><button class="s" data-a="undo">−1</button><button class="s" data-a="plus">+1</button></div>
  <button data-a="done">${s.max?'Стоп — записать':'Готово'}</button>
  ${S.mode==='mass'&&!s.max?'<div class="m c" style="margin-top:12px">Опускайся 2–3 секунды, грудь почти до пола</div>':''}</div>`;
- staticFig(PU);
+ playFig(PU);
  if(S.nose)q('#pad').addEventListener('pointerdown',e=>{e.preventDefault();hit()})}
 function absSet(s){
  const E=EX[s.ex],time=E.kind==='time';root.className='run';
@@ -483,7 +483,7 @@ function finishAbs(){
  beep(1000,.3);confetti()}
 function upd(){const s=R.p.sets[R.k],cn=q('#cnt');if(!cn)return;cn.textContent=R.n;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop');
  setRing(s.max?R.n/Math.max(1,S.M||R.n||1)*100:R.n/s.r*100)}
-function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();repFig(PU);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
+function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
 function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();R.rt=R.p.rest;if(R.p.rest)rest();else{saveRun();setScreen()}}
 function rest(end){
  const nx=R.p.sets[R.k];root.className='run';let tot=R.rt||R.p.rest;
@@ -519,7 +519,7 @@ const A={
   if(done){alert('Сегодня тренировка уже выполнена.');return}startSession()},home,backup,
  tab(el){T=el.dataset.t;home()},
  quit(){if(confirm('Прервать тренировку? Результат не сохранится.')){clearInterval(timer);stopAnim();clearRun();T='today';home()}},
- plus(){if(R){R.n++;upd();repFig(PU);const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
+ plus(){if(R){R.n++;upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
  undo(){if(R&&R.n>0){R.n--;upd()}},
  done(){const s=R.p.sets[R.k];let v=R.n;if(!S.nose&&!s.max&&v===0)v=s.r;endSet(v)},
  skip(){clearInterval(timer);go()},plus30(){R.add()},
