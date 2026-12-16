@@ -23,7 +23,22 @@ html,body{margin:0;padding:0;background:var(--bg)}
 body{min-height:100vh;color:#f1f5ea;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;
 background:radial-gradient(700px 420px at 85% -5%,rgba(198,255,61,.12),transparent 60%),radial-gradient(600px 380px at -10% 10%,rgba(143,209,31,.08),transparent 60%),var(--bg) fixed}
 #app{max-width:480px;margin:0 auto;padding:max(18px,calc(env(safe-area-inset-top, 0px) + 12px)) 18px calc(96px + env(safe-area-inset-bottom, 0px))}
-#app.run{padding-top:max(24px,calc(env(safe-area-inset-top, 0px) + 14px));padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))}
+
+html:has(#app.run),body:has(#app.run){overflow:hidden;height:100%;width:100%;position:fixed}
+#app.run{height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:max(12px,calc(env(safe-area-inset-top, 0px) + 6px)) 16px max(12px,calc(env(safe-area-inset-bottom, 0px) + 8px));touch-action:none;overscroll-behavior:none}
+#app.run .v{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+#app.run .card.figc{margin:6px 0 0;padding:4px;flex:none}
+#app.run .imgfig{max-height:110px;aspect-ratio:2.4/1;border-radius:12px}
+#app.run .mf svg{max-height:110px}
+#app.run .pad{flex:1;min-height:0;margin:2px 0;display:grid;place-items:center}
+#app.run .rg{width:min(44vw,190px);aspect-ratio:1}
+#app.run .cnt{font-size:84px;letter-spacing:-3px}
+#app.run .g2{margin-top:6px;gap:8px}
+#app.run .g2 button{margin-top:0;padding:14px;font-size:16px}
+#app.run button[data-a="done"],#app.run button[data-a="absdone"],#app.run button[data-a="skip"]{margin-top:6px;padding:14px;font-size:16px}
+#app.run .m.c{margin-top:4px!important;font-size:12px}
+button{touch-action:manipulation}
+
 #app.run .v{animation:enter .4s cubic-bezier(.2,.8,.2,1) backwards}
 #app:not(.run) .v>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 #app:not(.run) .v>*:nth-child(2){animation-delay:.06s}
@@ -129,7 +144,8 @@ svg.fig{width:100%;height:auto;display:block;border-radius:16px;background:rgba(
 #app.run .rg{width:min(66vw,280px)}
 .mf svg{max-height:150px}
 .figbox{position:relative}
-.imgfig{position:relative;width:100%;aspect-ratio:2/1;border-radius:16px;overflow:hidden;background:#0B0D10;animation:imp 1.8s ease-in-out infinite}
+.imgfig{position:relative;width:100%;aspect-ratio:2/1;max-height:160px;border-radius:16px;overflow:hidden;background:#0B0D10;animation:imp 1.8s ease-in-out infinite}
+#app.run .pad{min-height:30vh;margin:2px 0}
 .imgfig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .imgfig.br img{animation:brt 3.2s ease-in-out infinite}
 @keyframes imp{50%{filter:brightness(1.13) saturate(1.12)}}
@@ -150,7 +166,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v23';
+const VER='v26';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -425,9 +441,9 @@ function prog(){
  <div class="m" style="margin-top:8px">${S.init?'Нужен стартовый тест':level(S.M)+' · '+pr+'% · ≈'+proj()+' нед. до цели*'}</div></div>
  <div class="stats"><div class="st"><b>${total}</b><span>всего отжиманий</span></div><div class="st"><b>${best}</b><span>лучший подход</span></div></div>
  <h2>Дорога к цели</h2><div class="card"><svg id="road" class="road" viewBox="0 0 300 370"></svg><div class="m c" id="roadn"></div></div>
- <h2>История отжиманий</h2><div class="card">${hist}</div>
+ <h2>История отжиманий</h2><div class="card">${hist}${S.logs.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastpush">Скорректировать последнюю тренировку</button>`:``}</div>
  <h2>Пресс: текущие цели</h2><div class="card">${abt}</div>
- <h2>Пресс: история</h2><div class="card">${abh}</div>
+ <h2>Пресс: история</h2><div class="card">${abh}${S.ab.log.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastabs">Удалить последнюю тренировку пресса</button>`:``}</div>
  <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawRoad()}
 function sett(){
  shell(`<div class="hd"><h1>Настройки</h1></div>
@@ -438,7 +454,7 @@ function sett(){
  <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>
  <div class="card"><div class="m">Версия приложения: ${VER}</div><div class="m" style="margin-top:8px">Картинки: <span id="imst">${imgInfo()}</span><br>Адрес: ${location.href.split("?")[0]}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`)}
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
-function sdots(){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':i===R.k?'n':''}"></i>`).join('')}</div>`}
+function sdots(isRest){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':(!isRest&&i===R.k)?'n':''}"></i>`).join('')}</div>`}
 function setScreen(){
  window.scrollTo(0,0);clearInterval(timer);stopAnim();R.end=0;
  const s=R.p.sets[R.k];if(!s)return R.p.abs?finishAbs():finish();
@@ -491,7 +507,7 @@ function rest(end){
  R.end=end||Date.now()+tot*1000;saveRun();
  const left=()=>Math.max(0,Math.ceil((R.end-Date.now())/1000));
  tot=Math.max(tot,left());
- root.innerHTML=`<div class="v"><div class="c m" style="margin-top:12px;letter-spacing:2px">ОТДЫХ</div>${sdots()}<div class="pad">${ring(100)}<div class="in"><div><div class="cnt" id="rc">${left()}</div><div class="m">дальше: ${nl}</div></div></div></div><div class="g2"><button class="s" data-a="plus30">+30 с</button><button data-a="skip">Готов</button></div></div>`;
+ root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">Отдых</h1><div class="m">следующий: ${nl}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}<div class="pad">${ring(100)}<div class="in"><div><div class="cnt" id="rc">${left()}</div><div class="m">секунд</div></div></div></div><div class="g2"><button class="s" data-a="plus30">+30 с</button><button data-a="skip">Готов</button></div></div>`;
  let lastBeep=-1;
  const up=()=>{const t=left();q('#rc').textContent=t;setRing(t/tot*100)};
  R.add=()=>{R.end+=30000;tot=Math.max(tot,left());saveRun();up()};
@@ -521,11 +537,54 @@ const A={
  quit(){if(confirm('Прервать тренировку? Результат не сохранится.')){clearInterval(timer);stopAnim();clearRun();T='today';home()}},
  plus(){if(R){R.n++;upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r&&!S.nose){beep(1100,.2);setTimeout(()=>endSet(R.n),350)}}},
  undo(){if(R&&R.n>0){R.n--;upd()}},
- done(){const s=R.p.sets[R.k];let v=R.n;if(!S.nose&&!s.max&&v===0)v=s.r;endSet(v)},
+ done(){
+ const s=R.p.sets[R.k];let v=R.n;
+ if(!s.max&&v<s.r){
+  if(v===0){if(!confirm(`Отметить подход как выполненный целиком (${s.r} повт.)?`))return;v=s.r;}
+  else{if(!confirm(`Сделано ${v} из ${s.r} повт. Завершить подход досрочно?`))return;}
+ }
+ endSet(v);
+},
  skip(){clearInterval(timer);go()},plus30(){R.add()},
  absdone(){endSetAbs(R.p.sets[R.k].v)},
  absless(){const n=prompt('Сколько получилось?');if(n===null||n==='')return;endSetAbs(Math.max(0,Math.min(+n||0,R.p.sets[R.k].v-1)))},
  absstop(){const s=R.p.sets[R.k],el=Math.round((Date.now()-(R.t1||Date.now()))/1000);endSetAbs(Math.max(0,Math.min(el,s.v-1)))},
+ editlastpush(){
+  if(!S.logs||!S.logs.length){alert('История отжиманий пуста.');return}
+  const last=S.logs[S.logs.length-1];
+  const cur=last.sets?last.sets.join(', '):(last.max||'');
+  const ans=prompt('Последняя тренировка ('+lb(last.d)+'):\nТекущие подходы: '+cur+'\n\n• Введите исправленные повторения через запятую (например: '+cur+')\n• Или введите 0, чтобы удалить её и пройти заново:',cur);
+  if(ans===null||ans==='')return;
+  const str=ans.trim().toLowerCase();
+  if(str==='0'||str==='del'||str==='удалить'){
+   if(confirm('Точно удалить последнюю тренировку отжиманий? Её можно будет пройти заново.')){
+    const rm=S.logs.pop();
+    if(rm.t==='test'&&S.tests&&S.tests.length){
+     S.tests.pop();
+     S.M=S.tests.length?S.tests[S.tests.length-1].m:(S.base||0);
+    }
+    save();alert('Тренировка удалена. Теперь её можно пройти заново во вкладке «Тренировка».');prog();
+   }
+   return;
+  }
+  const nums=ans.split(/[,;\s]+/).map(x=>parseInt(x,10)).filter(x=>!isNaN(x)&&x>=0);
+  if(!nums.length){alert('Неверный формат чисел.');return}
+  last.sets=nums;last.total=nums.reduce((a,b)=>a+b,0);
+  if(last.t==='test'){
+   last.max=nums[nums.length-1];
+   if(S.tests&&S.tests.length)S.tests[S.tests.length-1].m=last.max;
+   S.M=last.max;
+  }
+  save();alert('Тренировка успешно скорректирована!');prog();
+ },
+ editlastabs(){
+  if(!S.ab.log||!S.ab.log.length){alert('История пресса пуста.');return}
+  const last=S.ab.log[S.ab.log.length-1];
+  if(confirm('Удалить последнюю тренировку пресса ('+lb(last.d)+')?\nЕё можно будет пройти заново во вкладке «Тренировка».')){
+   S.ab.log.pop();
+   save();alert('Тренировка пресса удалена. Можно выполнить заново.');prog();
+  }
+ },
  speed(){SPD=SPD<1?1:.5;const b=q('#spd');if(b)b.textContent=SPD<1?'Обычная скорость':'Медленнее'},
  nose(e){S.nose=e.checked;save()},mode(e){S.mode=e.checked?'mass':'reps';save()},
  goal(){S.goal=+q('#goal2').value||S.goal;save();T='prog';home()},
