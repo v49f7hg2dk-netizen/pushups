@@ -1,9 +1,12 @@
 name: reminder
 
 on:
+  push:
+    paths:
+      - '.github/workflows/reminder.yml'
+  workflow_dispatch:
   schedule:
     - cron: '0 16 * * *'
-  workflow_dispatch:
 
 permissions:
   contents: write
