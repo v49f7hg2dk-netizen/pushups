@@ -1,10 +1,64 @@
 name: reminder
 
 on:
+  schedule:
+    # 16:00 UTC = 19:00 МСК (UTC+3)
+    - cron: '0 16 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  test:
+  send-reminder:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "OK"
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python Setup
+        uses: setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pywebpush
+        run: pip install pywebpush
+
+      - name: Send Push
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_PUBLIC_KEY: BHOyekX4CnZ0D2cNFDgUxK4cnSDBnMmyRGooteYoUAyptzbp1YO_0P-sxkRQgkTl38KXId624REaJ2MCdjNS-C0
+        run: |
+          python3 -c "
+          import json, os, sys
+          from pywebpush import webpush, WebPushException
+
+          if not os.path.exists('push_sub.json'):
+              print('Файл push_sub.json еще не создан. Сначала включите уведомления в приложении.')
+              sys.exit(0)
+
+          with open('push_sub.json', 'r', encoding='utf-8') as f:
+              sub = json.load(f)
+
+          key = os.environ.get('VAPID_PRIVATE_KEY')
+          if not key:
+              print('Ошибка: не добавлен секрет VAPID_PRIVATE_KEY!')
+              sys.exit(1)
+
+          payload = json.dumps({
+              'title': 'Отжимания и пресс 💪',
+              'body': '19:00 — время тренировки! Загляни сделать сегодняшнюю норму 🔥',
+              'url': './'
+          }, ensure_ascii=False)
+
+          try:
+              webpush(
+                  subscription_info=sub,
+                  data=payload,
+                  vapid_private_key=key,
+                  vapid_claims={'sub': 'mailto:pushup@pwa.local'}
+              )
+              print('Уведомление успешно отправлено на iPhone!')
+          except WebPushException as e:
+              print('Ошибка отправки:', e)
+          "
