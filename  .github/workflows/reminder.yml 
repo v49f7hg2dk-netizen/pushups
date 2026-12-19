@@ -1,15 +1,9 @@
-name: Daily Pushup & Abs Reminder
+name: reminder
 
 on:
   schedule:
-    # 16:00 UTC = 19:00 MSK (UTC+3)
     - cron: '0 16 * * *'
   workflow_dispatch:
-    inputs:
-      test_message:
-        description: 'Тестовое сообщение (оставьте пустым для стандартного)'
-        required: false
-        default: ''
 
 permissions:
   contents: write
@@ -18,10 +12,10 @@ jobs:
   send-reminder:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Python Setup
         uses: setup-python@v5
         with:
           python-version: '3.11'
@@ -29,53 +23,36 @@ jobs:
       - name: Install pywebpush
         run: pip install pywebpush
 
-      - name: Send Push Notification
+      - name: Push
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_PUBLIC_KEY: BHOyekX4CnZ0D2cNFDgUxK4cnSDBnMmyRGooteYoUAyptzbp1YO_0P-sxkRQgkTl38KXId624REaJ2MCdjNS-C0
-          TEST_MSG: ${{ github.event.inputs.test_message }}
         run: |
-          python3 - << 'EOF'
+          python3 -c "
           import json, os, sys
           from pywebpush import webpush, WebPushException
 
-          sub_file = 'push_sub.json'
-          if not os.path.exists(sub_file):
-              print("No push_sub.json found in repository. Skipping.")
+          if not os.path.exists('push_sub.json'):
+              print('push_sub.json not found yet')
               sys.exit(0)
 
-          with open(sub_file, 'r', encoding='utf-8') as f:
+          with open('push_sub.json', 'r', encoding='utf-8') as f:
               sub = json.load(f)
 
-          private_key = os.environ.get('VAPID_PRIVATE_KEY')
-          if not private_key:
-              print("Error: VAPID_PRIVATE_KEY secret is not set!")
+          key = os.environ.get('VAPID_PRIVATE_KEY')
+          if not key:
+              print('VAPID_PRIVATE_KEY is missing')
               sys.exit(1)
 
-          test_msg = os.environ.get('TEST_MSG', '').strip()
-          if test_msg:
-              msg_body = test_msg
-          else:
-              msg_body = "19:00 — время тренировки! Загляни в приложение сделать сегодняшнюю норму 🔥"
-
           payload = json.dumps({
-              "title": "Отжимания и пресс 💪",
-              "body": msg_body,
-              "url": "./"
+              'title': 'Отжимания и пресс 💪',
+              'body': '19:00 — время тренировки! Сделай сегодняшнюю норму 🔥',
+              'url': './'
           }, ensure_ascii=False)
 
           try:
-              webpush(
-                  subscription_info=sub,
-                  data=payload,
-                  vapid_private_key=private_key,
-                  vapid_claims={
-                      "sub": "mailto:pushup-app@local.pwa"
-                  }
-              )
-              print("Push notification successfully sent to device!")
-          except WebPushException as ex:
-              print(f"WebPush failed: {ex}")
-              if ex.response and ex.response.status_code in (404, 410):
-                  print("Subscription expired or unregistered on Apple APNs.")
-          EOF
+              webpush(subscription_info=sub, data=payload, vapid_private_key=key, vapid_claims={'sub': 'mailto:push@pwa.local'})
+              print('Push sent!')
+          except WebPushException as e:
+              print('Error:', e)
+          "
