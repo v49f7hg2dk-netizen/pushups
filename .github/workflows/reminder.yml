@@ -6,35 +6,41 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   send-reminder:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      - name: Debug files
+        run: |
+          pwd
+          ls -la
+          git log --oneline -3
+          wc -c push_sub.json || true
 
       - name: Send Push
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          VAPID_PUBLIC_KEY: BHOyekX4CnZ0D2cNFDgUxK4cnSDBnMmyRGooteYoUAyptzbp1YO_0P-sxkRQgkTl38KXId624REaJ2MCdjNS-C0
         run: |
           pip install pywebpush
-          python3 -c "
+          cat > send.py <<'EOF'
           import json, os, sys
           from pywebpush import webpush, WebPushException
 
           if not os.path.exists('push_sub.json'):
-              print('push_sub.json не найден. Сначала сохраните подписку в приложении.')
-              sys.exit(0)
+              print('push_sub.json не найден')
+              sys.exit(1)
 
           with open('push_sub.json', 'r', encoding='utf-8') as f:
               sub = json.load(f)
 
           key = os.environ.get('VAPID_PRIVATE_KEY')
           if not key:
-              print('VAPID_PRIVATE_KEY отсутствует в секретах!')
+              print('VAPID_PRIVATE_KEY отсутствует')
               sys.exit(1)
 
           payload = json.dumps({
@@ -44,13 +50,16 @@ jobs:
           }, ensure_ascii=False)
 
           try:
-              webpush(
+              r = webpush(
                   subscription_info=sub,
                   data=payload,
-                  vapid_private_key=key,
+                  vapid_private_key=key.strip(),
                   vapid_claims={'sub': 'mailto:push@local.pwa'}
               )
-              print('Уведомление успешно отправлено на iPhone!')
+              print('Отправлено, статус:', r.status_code)
           except WebPushException as e:
               print('Ошибка WebPush:', e)
-          "
+              print('Ответ:', getattr(e.response, 'text', ''))
+              sys.exit(1)
+          EOF
+          python3 send.py
