@@ -47,7 +47,7 @@ jobs:
                   subscription_info=sub,
                   data=payload,
                   vapid_private_key=key,
-                  vapid_claims={'sub': 'https://v49f7hg2dk-netizen.github.io/pushups/'}
+                  vapid_claims={'sub': 'mailto:v49f7hg2dk-netizen@users.noreply.github.com'}
               )
               print('Отправлено, статус:', r.status_code)
           except WebPushException as e:
