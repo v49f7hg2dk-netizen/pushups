@@ -18,11 +18,30 @@ jobs:
       - name: Send Push
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          FORCE_SEND: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: |
           pip install pywebpush
           cat > send.py <<'EOF'
           import json, os, sys
+          from datetime import datetime, timedelta, timezone, date
           from pywebpush import webpush, WebPushException
+
+          START = date(2026, 12, 23)
+          today = (datetime.now(timezone.utc) + timedelta(hours=3)).date()
+          n = (today - START).days
+          force = os.environ.get('FORCE_SEND') == '1'
+
+          if not force and (n < 0 or n % 2 != 0):
+              print('Сегодня день отдыха, напоминание не отправляется')
+              sys.exit(0)
+
+          is_max = n >= 0 and (n // 2) % 4 == 3
+          if is_max:
+              title = 'Контрольный максимум 💪'
+              body = '19:00 — один подход обычных отжиманий на максимум'
+          else:
+              title = 'Тренировка груди 💪'
+              body = '19:00 — время тренировки! Открой приложение'
 
           if not os.path.exists('push_sub.json'):
               print('push_sub.json не найден')
@@ -36,11 +55,7 @@ jobs:
               print('VAPID_PRIVATE_KEY отсутствует')
               sys.exit(1)
 
-          payload = json.dumps({
-              'title': 'Отжимания и пресс 💪',
-              'body': '19:00 — время тренировки! Сделай сегодняшнюю норму 🔥',
-              'url': './'
-          }, ensure_ascii=False)
+          payload = json.dumps({'title': title, 'body': body, 'url': './'}, ensure_ascii=False)
 
           try:
               r = webpush(
