@@ -37,6 +37,9 @@ html:has(#app.run),body:has(#app.run){overflow:hidden;height:100%;width:100%;pos
 #app.run .g2 button{margin-top:0;padding:14px;font-size:16px}
 #app.run button[data-a="done"],#app.run button[data-a="absdone"],#app.run button[data-a="skip"]{margin-top:6px;padding:14px;font-size:16px}
 #app.run .m.c{margin-top:4px!important;font-size:12px}
+details.arch{margin:20px 0 8px}details.arch>summary{list-style:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--t2);font-weight:700;padding:10px 4px}details.arch>summary::-webkit-details-marker{display:none}details.arch>summary::before{content:'▸ '}details.arch[open]>summary::before{content:'▾ '}
+.chips{display:flex;gap:8px;margin-bottom:10px}.chips button{flex:1;margin:0;padding:8px 4px;font-size:13px;border-radius:10px;border:1px solid var(--b);background:rgba(255,255,255,.05);color:#f1f5ea;box-shadow:none}.chips button.on{background:var(--g);color:#0B0D10;border-color:var(--g)}
+.ctl{margin-top:12px;border:1px solid rgba(198,255,61,.35);background:rgba(198,255,61,.07);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5}.ctl b{color:var(--g)}
 button{touch-action:manipulation}
 
 #app.run .v{animation:enter .4s cubic-bezier(.2,.8,.2,1) backwards}
@@ -166,7 +169,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v29';
+const VER='v30';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -440,7 +443,8 @@ function home(){
  const nx=nextSched(t,all),active=inf.type!=='rest',due=!doneToday&&active;
  let tag,title,sub,sm='',pills='',extra='';
  if(S.init){tag='Старт';title='ТЕСТ';sub='Разомнись и сделай максимум отжиманий с хорошей техникой — по нему построим план'}
- else if(inf.type==='max'){tag=chestOn()?'Контроль · максимум обычных':'Неделя '+inf.week+' · день 7';title='MAX';sub='Один подход отжиманий — максимум с хорошей техникой. Результат определит нагрузку следующей недели'}
+ else if(inf.type==='max'&&chestOn()){tag='Контрольный день';title='MAX';sub='Результат подтянет цели обычных отжиманий в комплексе';extra=`<div class="ctl"><div><b>1</b> · один подход обычных отжиманий</div><div><b>2</b> · разомнись заранее, без усталости</div><div><b>3</b> · цель — побить ${S.M}</div></div>`}
+ else if(inf.type==='max'){tag='Неделя '+inf.week+' · день 7';title='MAX';sub='Один подход отжиманий — максимум с хорошей техникой. Результат определит нагрузку следующей недели'}
  else if(inf.type==='train'&&chestOn()){const p=planChest();tag='Грудь · тренировка '+(inf.k+1)+' из 3';title=p.sets.length+' подходов';sub='Отдых 2 мин между подходами, 3 мин между упражнениями. Цели растут сами, когда все подходы выполнены';extra='<div style="margin-top:12px">'+chGroups(p)+'</div>'}
  else if(inf.type==='train'){const p=planFor(inf);tag='Отжимания · неделя '+inf.week+' · день '+(inf.k+1);title=p.sets.length+' подходов';sub='Отдых '+p.rest+' с между подходами. Все подходы с запасом, без отказа';pills=p.sets.map(s=>`<div class="pill">${s.r}</div>`).join('')}
  else if(inf.type==='abs'){const p=planAbs(),g={};p.sets.forEach(s=>{(g[s.ex]=g[s.ex]||{n:0,v:s.v,side:!!s.side}).n++});
@@ -465,10 +469,13 @@ function home(){
  ${st}${week?`<div class="wk">${week}</div>`:''}
  <div class="card hero"><span class="tag">${tag}</span><div class="big${sm}">${title}</div><div class="m">${sub}</div><div class="hfig">${figSvg()}</div>${pills?`<div class="pills">${pills}</div>`:''}${extra}${btn}</div>
  <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум отжиманий</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`);playFig(hf);chk()}
+let HF='all',HALL=false;
 function prog(){
  const pr=S.init?0:Math.min(100,Math.round(S.M/S.goal*100)),total=S.logs.reduce((a,l)=>a+l.total,0);
  const best=S.logs.reduce((a,l)=>Math.max(a,...(l.t==='chest'?(l.ch.find(x=>x.k==='reg')||{vals:[0]}).vals:l.sets)),0);
- const hist=S.logs.slice(-10).reverse().map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.t==='test'?'контрольный максимум':(l.t==='chest'?chLine(l):l.sets.join(' · '))}</small></span><b>${l.t==='test'?l.max:l.total}</b></div>`).join('')||'<div class="m">Пока пусто — начни первую тренировку</div>';
+ const hl=S.logs.filter(l=>HF==='test'?l.t==='test':(HF==='tr'?l.t!=='test':true)),hs=HALL?hl.slice().reverse():hl.slice(-10).reverse();
+ const hist=hs.map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.t==='test'?'контрольный максимум':(l.t==='chest'?chLine(l):l.sets.join(' · '))}</small></span><b>${l.t==='test'?l.max:l.total}</b></div>`).join('')||'<div class="m">Здесь пока пусто</div>';
+ const hchips=`<div class="chips">${[['all','Все'],['tr','Тренировки'],['test','Контрольные']].map(x=>`<button data-a="hfilter" data-v="${x[0]}" class="${HF===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`,hmore=hl.length>10?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="hmore">${HALL?'Свернуть':'Показать все ('+hl.length+')'}</button>`:'';
  const abh=S.ab.log.slice(-6).reverse().map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.ex.map(e=>e.n).join(' · ')}</small></span><b>${l.cx}</b></div>`).join('')||'<div class="m">Пока пусто</div>';
  const abt=Object.keys(EX).map(k=>`<div class="row"><span>${EX[k].n}</span><b>${exLabel(k,S.ab.lv[k]||EX[k].start)}</b></div>`).join('');
  shell(`<div class="hd"><h1>Прогресс</h1></div>
@@ -476,11 +483,26 @@ function prog(){
  <div class="m" style="margin-top:8px">${S.init?'Нужен стартовый тест':level(S.M)+' · '+pr+'% · ≈'+proj()+' нед. до цели*'}</div></div>
  <div class="stats"><div class="st"><b>${total}</b><span>всего отжиманий</span></div><div class="st"><b>${best}</b><span>лучший подход</span></div></div>
  <h2>Дорога к цели</h2><div class="card"><svg id="road" class="road" viewBox="0 0 300 370"></svg><div class="m c" id="roadn"></div></div>
- <h2>История отжиманий</h2><div class="card">${hist}${S.logs.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastpush">Скорректировать последнюю тренировку</button>`:``}</div>
+ <h2>История отжиманий</h2><div class="card">${hchips}${hist}${hmore}${S.logs.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastpush">Скорректировать последнюю тренировку</button>`:``}</div>
  ${chestOn()&&S.ch?`<h2>Грудь: текущие цели</h2><div class="card">${chestGoals()}</div>`:''}
- <h2>Пресс: текущие цели</h2><div class="card">${abt}</div>
- <h2>Пресс: история</h2><div class="card">${abh}${S.ab.log.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastabs">Удалить последнюю тренировку пресса</button>`:``}</div>
+ ${(S.pg&&S.pg.abs.on)||!S.pg||S.ab.log.length?`<details class="arch" ${(!S.pg||S.pg.abs.on)?'open':''}><summary>${(!S.pg||S.pg.abs.on)?'Пресс':'Архив: пресс'}</summary><h2>Текущие цели</h2><div class="card">${abt}</div>
+ <h2>История</h2><div class="card">${abh}${S.ab.log.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastabs">Удалить последнюю тренировку пресса</button>`:``}</div></details>`:''}
  <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawRoad()}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function pushStatus(){
+ const set=(t,c)=>{const e=q('#pst');if(e){e.textContent=t;e.style.color=c}},R_='#ff8a80',G_='#C6FF3D',Y_='#ffb454',N_='#8f9a8a';
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){set('Откройте приложение с экрана «Домой»',Y_);return}
+  if(typeof Notification!=='undefined'&&Notification.permission==='denied'){set('Нужно обновить: уведомления запрещены в настройках iPhone',R_);return}
+  const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
+  if(!sub){set('Нужно обновить: подписки нет, нажмите «Включить напоминания»',R_);return}
+  const k=sub.options&&sub.options.applicationServerKey;
+  if(k&&b64u(k)!==VAPID_PUB){set('Нужно обновить: ключ приложения изменился',R_);return}
+  let r;try{r=await fetch('push_sub.json?t='+Date.now(),{cache:'no-store'})}catch(e){set('Не удалось проверить: нет сети',N_);return}
+  if(!r.ok){set('Нужно обновить: файл push_sub.json не найден в репозитории',R_);return}
+  const j=await r.json();
+  if(j.endpoint===sub.endpoint)set('✓ Подписка активна',G_);else set('Нужно обновить: в push_sub.json другая подписка',R_)
+ }catch(e){set('Не удалось проверить подписку',N_)}}
 function sett(){
  shell(`<div class="hd"><h1>Настройки</h1></div>${progCard()}
  <div class="card"><div class="sw"><div>Счёт носом<small>касание экрана = 1 отжимание</small></div><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
@@ -493,9 +515,10 @@ function sett(){
   <div class="m" style="font-size:12px;margin-bottom:12px;line-height:1.4">Push-уведомление на заблокированный экран iPhone в дни тренировок в 19:00 МСК</div>
   <button class="s" data-a="enablepush" style="margin-top:0">${S.pushSub?'✓ Напоминания включены (обновить)':'🔔 Включить напоминания'}</button>
   <button class="s" data-a="copysub" style="margin-top:8px">Скопировать подписку (push_sub.json)</button>
+  <div class="m" id="pst" style="margin-top:10px;font-size:13px">Проверяю подписку…</div>
  </div>
 <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>
- <div class="card"><div class="m">Версия приложения: ${VER}</div><div class="m" style="margin-top:8px">Адрес: ${location.href.split("?")[0]}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`)}
+ <div class="card"><div class="m">Версия приложения: ${VER}</div><div class="m" style="margin-top:8px">Адрес: ${location.href.split("?")[0]}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`);pushStatus()}
 function startSession(){R={p:planFor(todayInfo()),k:0,res:[],n:0,last:0};saveRun();wake();setScreen()}
 function sdots(isRest){return `<div class="sdots">${R.p.sets.map((s,i)=>`<i class="${i<R.k?'d':(!isRest&&i===R.k)?'n':''}"></i>`).join('')}</div>`}
 function setScreen(){
@@ -703,6 +726,8 @@ const A={
  pgchest(e){if(e.checked){if(!confirm('Включить «Грудь»? «Классика 200» и пресс будут отключены, история сохранится.'))return sett();S.pg.chest.on=true;S.pg.classic.on=false;S.pg.abs.on=false}else{if(!confirm('Выключить «Грудь» и вернуть «Классика 200»?'))return sett();S.pg.chest.on=false;S.pg.classic.on=true}save();sett()},
  pgclassic(e){if(e.checked){if(!confirm('Включить «Классика 200»? «Грудь» будет отключена, история сохранится.'))return sett();S.pg.classic.on=true;S.pg.chest.on=false}else{if(!confirm('Выключить «Классика 200» и вернуть «Грудь»?'))return sett();S.pg.classic.on=false;S.pg.chest.on=true;S.pg.abs.on=false}save();sett()},
  pgabs(e){if(e.checked&&!S.pg.classic.on){alert('Пресс сейчас доступен только вместе с «Классика 200».');return sett()}S.pg.abs.on=e.checked;save();sett()},
+ hfilter(e){HF=e.dataset.v;HALL=false;const y=window.scrollY;prog();window.scrollTo(0,y)},
+ hmore(){HALL=!HALL;const y=window.scrollY;prog();window.scrollTo(0,y)},
  nose(e){S.nose=e.checked;save()},mode(e){S.mode=e.checked?'mass':'reps';save()},
  goal(){S.goal=+q('#goal2').value||S.goal;save();T='prog';home()},
  setcs(){const v=q('#cs').value;if(v){S.cs=v;save();T='today';home()}},
