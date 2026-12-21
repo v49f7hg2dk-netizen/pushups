@@ -166,7 +166,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
 </style></head><body><div id="app"></div><canvas id="cf"></canvas>
 <script>
 const K='push200_v2',KR='push200_run',q=s=>document.querySelector(s),root=q('#app');
-const VER='v27';
+const VER='v28';
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const saveRun=()=>{try{localStorage.setItem(KR,JSON.stringify({p:R.p,k:R.k,res:R.res,end:R.end||0,ts:Date.now()}))}catch(e){}};
@@ -181,6 +181,34 @@ const CI=2*Math.PI*46;
 const sum=a=>a.reduce((x,y)=>x+y,0);
 if(S&&!S.ab){S.ab={n:0,lv:{},log:[]};save()}
 if(S&&!S.cs){const f=(S.logs||[]).find(l=>l.t==='train');S.cs=S.init?null:(f?f.d:fd());if(S.cs)save()}
+const CHN={reg:'Обычные',leg:'Ноги на опоре',nar:'Узкие',arc:'Лучник',wide:'Широкие'},CHO=['reg','leg','nar','arc','wide'],CHU={arc:30,wide:35},CH_START='2026-12-23';
+function ensurePG(){
+ if(!S||S.init)return;
+ if(!S.pg){try{if(!localStorage.getItem('push200_pre_programs'))localStorage.setItem('push200_pre_programs',localStorage.getItem(K))}catch(e){}
+  S.pg={v:1,chest:{on:true,start:CH_START},classic:{on:false,since:fd()},abs:{on:false}}}
+ if(!S.ch)S.ch={lv:{reg:[14,12,10],leg:[5,5],nar:[5,5],arc:[4,4]},fails:{}};
+ S.ch.fails=S.ch.fails||{};save()}
+ensurePG();
+const chestOn=()=>!!(S&&S.pg&&S.pg.chest&&S.pg.chest.on);
+const snapCh=()=>JSON.parse(JSON.stringify({lv:S.ch.lv,fails:S.ch.fails}));
+const chOpen=k=>!CHU[k]||bestMax()>=CHU[k];
+const chLine=l=>(l.ch||[]).map(x=>x.n+' '+x.vals.join('·')).join(' | ');
+function planChest(){const sets=[];
+ CHO.forEach(k=>{if(!chOpen(k))return;
+  if(k==='wide'){sets.push({cx:k,name:CHN[k],i:1,n:1,max:1,r:0});return}
+  const L=S.ch.lv[k];
+  if(k==='arc'){L.forEach((r,i)=>['L','R'].forEach((sd,j)=>sets.push({cx:k,name:CHN[k]+(sd==='L'?' · левая':' · правая'),i:i*2+j+1,n:L.length*2,r})));return}
+  L.forEach((r,i)=>sets.push({cx:k,name:CHN[k],i:i+1,n:L.length,r}))});
+ return{chest:true,sets,rest:120,rest2:180}}
+function chGroups(p){const g={},o=[];p.sets.forEach(s=>{if(!g[s.cx]){g[s.cx]=[];o.push(s.cx)}g[s.cx].push(s)});
+ return o.map(k=>{const a=g[k],w=k==='wide',sd=k==='arc';return `<div class="row"><span>${CHN[k]}<small>${w?'1 подход на максимум':a.length+' подх.'+(sd?' (по сторонам)':'')}</small></span><b>${w?'MAX':(sd?a.filter((_,i)=>i%2===0).map(x=>x.r).join(' · '):a.map(x=>x.r).join(' · '))}</b></div>`}).join('')}
+function chestGoals(){return CHO.map(k=>{if(!chOpen(k))return `<div class="row"><span>${CHN[k]}<small>откроется при максимуме ${CHU[k]}</small></span><b>🔒</b></div>`;
+ return `<div class="row"><span>${CHN[k]}${k==='arc'?'<small>на сторону</small>':''}</span><b>${k==='wide'?'MAX':S.ch.lv[k].join(' · ')}</b></div>`}).join('')}
+function progCard(){if(!S.pg)return '';const p=S.pg;
+ return `<div class="card"><div style="font-weight:700;font-size:15px;margin-bottom:4px">Программы</div><div class="m" style="font-size:12px;margin-bottom:6px;line-height:1.4">История каждой программы сохраняется при выключении.</div>
+ <div class="sw"><div>Грудь<small>через день · старт ${lb(p.chest.start)} · каждая 4-я — контроль</small></div><input type="checkbox" data-a="pgchest" ${p.chest.on?'checked':''}></div>
+ <div class="sw"><div>Классика 200<small>7-дневный цикл, архив с ${lb(p.classic.since)}</small></div><input type="checkbox" data-a="pgclassic" ${p.classic.on?'checked':''}></div>
+ <div class="sw"><div>Пресс<small>только вместе с «Классика 200»</small></div><input type="checkbox" data-a="pgabs" ${p.abs.on?'checked':''}></div></div>`}
 function beep(f=880,t=.08){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
 async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 function unwake(){try{lock&&lock.release()}catch(e){}lock=null}
@@ -364,7 +392,14 @@ function drawRoad(){
  const nx=ms.find(m=>m>best),cap=q('#roadn');
  if(cap)cap.textContent=nx?'Следующая точка — '+nx+'. Осталось +'+(nx-best)+' к максимуму.':'Все точки зажжены. Цель достигнута!'}
 function figSvg(){return '<div class="figbox"><div class="imgfig" id="imf" style="display:none"></div><svg id="fig" class="fig" viewBox="0 20 240 110"><defs><linearGradient id="bgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34471f"/><stop offset="1" stop-color="#1c2711"/></linearGradient><radialGradient id="mg"><stop offset="0" stop-color="#E4FF8A" stop-opacity=".95"/><stop offset="1" stop-color="#C6FF3D" stop-opacity=".5"/></radialGradient><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs><line id="flr" class="fl" x1="0" y1="123" x2="240" y2="123"/><path id="gd" class="gd"/><g id="bd"></g></svg></div>'}
+function chestDay(ds){const n=diff(S.pg.chest.start,ds);
+ if(n<0)return{type:'rest',n,k:-1,week:0};
+ if(n%2)return{type:'rest',n,k:-1,week:Math.floor(n/8)+1};
+ const i=(n/2)%4;return{type:i===3?'max':'train',n,k:i,week:Math.floor(n/8)+1,i}}
 function dayInfo(ds){
+ if(chestOn())return chestDay(ds);
+ const r=dayInfoL(ds);if(S.pg&&r.type==='abs'&&!S.pg.abs.on)return Object.assign({},r,{type:'rest'});return r}
+function dayInfoL(ds){
  if(!S.cs)return{type:'rest',n:-1,k:-1,week:0};
  const n=diff(S.cs,ds);if(n<0)return{type:'rest',n,k:-1,week:0};
  const k=n%7,week=Math.floor(n/7)+1;
@@ -375,6 +410,7 @@ function dayInfo(ds){
 function planFor(inf){
  if(inf.type==='abs')return planAbs();
  if(S.init||inf.type==='max')return{test:true,init:!!S.init,sets:[{max:1}],rest:0};
+ if(chestOn())return planChest();
  const W=S.M,i=inf.i;
  return{test:false,day:i,sets:FR.map(f=>({r:rd(W*f*DM[i])})),rest:RS[i]+(S.mode==='mass'?30:0)}}
 function todayInfo(){return S.init?{type:'max',n:0,k:6,week:0}:dayInfo(fd())}
@@ -406,22 +442,23 @@ function home(){
  const nx=nextSched(t,all),active=inf.type!=='rest',due=!doneToday&&active;
  let tag,title,sub,sm='',pills='',extra='';
  if(S.init){tag='Старт';title='ТЕСТ';sub='Разомнись и сделай максимум отжиманий с хорошей техникой — по нему построим план'}
- else if(inf.type==='max'){tag='Неделя '+inf.week+' · день 7';title='MAX';sub='Один подход отжиманий — максимум с хорошей техникой. Результат определит нагрузку следующей недели'}
+ else if(inf.type==='max'){tag=chestOn()?'Контроль · максимум обычных':'Неделя '+inf.week+' · день 7';title='MAX';sub='Один подход отжиманий — максимум с хорошей техникой. Результат определит нагрузку следующей недели'}
+ else if(inf.type==='train'&&chestOn()){const p=planChest();tag='Грудь · тренировка '+(inf.k+1)+' из 3';title=p.sets.length+' подходов';sub='Отдых 2 мин между подходами, 3 мин между упражнениями. Цели растут сами, когда все подходы выполнены';extra='<div style="margin-top:12px">'+chGroups(p)+'</div>'}
  else if(inf.type==='train'){const p=planFor(inf);tag='Отжимания · неделя '+inf.week+' · день '+(inf.k+1);title=p.sets.length+' подходов';sub='Отдых '+p.rest+' с между подходами. Все подходы с запасом, без отказа';pills=p.sets.map(s=>`<div class="pill">${s.r}</div>`).join('')}
  else if(inf.type==='abs'){const p=planAbs(),g={};p.sets.forEach(s=>{(g[s.ex]=g[s.ex]||{n:0,v:s.v,side:!!s.side}).n++});
   tag='Пресс · неделя '+inf.week+' · день '+(inf.k+1);title='Комплекс '+p.cx;sm=' sm';sub='Упражнения и цели на сегодня. Цели растут автоматически, когда все подходы выполнены';
   extra='<div style="margin-top:12px">'+Object.keys(g).map(ex=>`<div class="row"><span>${EX[ex].n}<small>${g[ex].n} подх.${g[ex].side?' (по сторонам)':''}${EX[ex].note?' · '+EX[ex].note:''}</small></span><b>${exLabel(ex,g[ex].v)}</b></div>`).join('')+'</div>'}
- else{tag=inf.n<0?'Цикл не начался':'Неделя '+inf.week+' · день '+(inf.k+1);title='ОТДЫХ';sub=nx?'Следующая тренировка — '+lb(nx):'Восстанавливайся'}
+ else{tag=chestOn()?(inf.n<0?'Старт «Грудь» — '+lb(S.pg.chest.start):'Грудь · восстановление'):(inf.n<0?'Цикл не начался':'Неделя '+inf.week+' · день '+(inf.k+1));title='ОТДЫХ';sub=nx?'Следующая тренировка — '+lb(nx):'Восстанавливайся'}
  const what=inf.type==='abs'?'Пресс':inf.type==='max'?'Контрольный максимум':'Отжимания';
  let st;
  if(doneToday)st=`<div class="stt ok"><i></i><div><b>Сегодня выполнено ✓</b><span>${nx?'Следующая — '+lb(nx):'Отличная работа'}</span></div></div>`;
- else if(due)st=`<div class="stt due"><i></i><div><b>Сегодня: ${what.toLowerCase()} — ещё не выполнено</b><span>${S.init?'Стартовый тест':'День '+(inf.k+1)+' цикла'}</span></div></div>`;
+ else if(due)st=`<div class="stt due"><i></i><div><b>Сегодня: ${what.toLowerCase()} — ещё не выполнено</b><span>${S.init?'Стартовый тест':(chestOn()?'По расписанию «Грудь»':'День '+(inf.k+1)+' цикла')}</span></div></div>`;
  else st=`<div class="stt"><i></i><div><b>День отдыха</b><span>${nx?'Следующая — '+lb(nx):'Следующий цикл скоро'}</span></div></div>`;
  let week='';
- if(S.cs&&!S.init){const w=Math.max(0,Math.floor(Math.max(0,diff(S.cs,t))/7)),base=add(S.cs,7*w);
+ if(S.cs&&!S.init){const w=Math.max(0,Math.floor(Math.max(0,diff(S.cs,t))/7)),base=chestOn()?add(t,-2):add(S.cs,7*w);
   week=Array.from({length:7},(_,i)=>{const ds=add(base,i),di=dayInfo(ds),dn=all.has(ds);
    const cls=(dn?'ok ':'')+(di.type==='train'?'tr ':di.type==='max'?'mxd ':di.type==='abs'?'ab ':'')+(ds===t?'now ':'')+(ds===t&&!dn&&di.type!=='rest'?'due ':'')+(ds<t&&!dn&&di.type!=='rest'?'miss':'');
-   return `<div class="${cls}"><span>${i+1}</span><i>${dn?'✓':di.type==='max'?'M':di.type==='train'?'●':di.type==='abs'?'П':'·'}</i></div>`}).join('')}
+   return `<div class="${cls}"><span>${chestOn()?+ds.slice(8):i+1}</span><i>${dn?'✓':di.type==='max'?'M':di.type==='train'?'●':di.type==='abs'?'П':'·'}</i></div>`}).join('')}
  const hf=inf.type==='abs'?EX[CX[planAbs().cx][0]]:inf.type==='rest'?{key:'crunch',st:true,b:EX.crunch.b,fr:[EX.crunch.fr[0],EX.crunch.fr[0]]}:PU;
  const btn=doneToday?`<button class="s" style="opacity:.55">Выполнено сегодня ✓</button>`:(active?`<button data-a="start">Начать</button>`:'');
  const wk=S.logs.concat(S.ab.log).filter(l=>(new Date()-new Date(l.d))/864e5<=7).length;
@@ -432,8 +469,8 @@ function home(){
  <div class="stats"><div class="st"><b>${S.init?'—':S.M}</b><span>максимум отжиманий</span></div><div class="st"><b>${wk}</b><span>тренировок за 7 дней</span></div></div>`);playFig(hf);chk()}
 function prog(){
  const pr=S.init?0:Math.min(100,Math.round(S.M/S.goal*100)),total=S.logs.reduce((a,l)=>a+l.total,0);
- const best=S.logs.reduce((a,l)=>Math.max(a,...l.sets),0);
- const hist=S.logs.slice(-10).reverse().map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.t==='test'?'контрольный максимум':l.sets.join(' · ')}</small></span><b>${l.t==='test'?l.max:l.total}</b></div>`).join('')||'<div class="m">Пока пусто — начни первую тренировку</div>';
+ const best=S.logs.reduce((a,l)=>Math.max(a,...(l.t==='chest'?(l.ch.find(x=>x.k==='reg')||{vals:[0]}).vals:l.sets)),0);
+ const hist=S.logs.slice(-10).reverse().map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.t==='test'?'контрольный максимум':(l.t==='chest'?chLine(l):l.sets.join(' · '))}</small></span><b>${l.t==='test'?l.max:l.total}</b></div>`).join('')||'<div class="m">Пока пусто — начни первую тренировку</div>';
  const abh=S.ab.log.slice(-6).reverse().map(l=>`<div class="row"><span>${lb(l.d)}<small>${l.ex.map(e=>e.n).join(' · ')}</small></span><b>${l.cx}</b></div>`).join('')||'<div class="m">Пока пусто</div>';
  const abt=Object.keys(EX).map(k=>`<div class="row"><span>${EX[k].n}</span><b>${exLabel(k,S.ab.lv[k]||EX[k].start)}</b></div>`).join('');
  shell(`<div class="hd"><h1>Прогресс</h1></div>
@@ -442,28 +479,22 @@ function prog(){
  <div class="stats"><div class="st"><b>${total}</b><span>всего отжиманий</span></div><div class="st"><b>${best}</b><span>лучший подход</span></div></div>
  <h2>Дорога к цели</h2><div class="card"><svg id="road" class="road" viewBox="0 0 300 370"></svg><div class="m c" id="roadn"></div></div>
  <h2>История отжиманий</h2><div class="card">${hist}${S.logs.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastpush">Скорректировать последнюю тренировку</button>`:``}</div>
+ ${chestOn()&&S.ch?`<h2>Грудь: текущие цели</h2><div class="card">${chestGoals()}</div>`:''}
  <h2>Пресс: текущие цели</h2><div class="card">${abt}</div>
  <h2>Пресс: история</h2><div class="card">${abh}${S.ab.log.length?`<button class="s" style="margin-top:12px;padding:12px;font-size:14px" data-a="editlastabs">Удалить последнюю тренировку пресса</button>`:``}</div>
  <div class="m" style="padding:0 4px">*Допущение: +10% к максимуму за неделю. Пересчитывается после каждого контрольного максимума.</div>`);drawRoad()}
 function sett(){
- shell(`<div class="hd"><h1>Настройки</h1></div>
+ shell(`<div class="hd"><h1>Настройки</h1></div>${progCard()}
  <div class="card"><div class="sw"><div>Счёт носом<small>касание экрана = 1 отжимание</small></div><input type="checkbox" data-a="nose" ${S.nose?'checked':''}></div>
  <div class="sw"><div>Упор на массу<small>отдых между подходами отжиманий на 30 с длиннее</small></div><input type="checkbox" data-a="mode" ${S.mode==='mass'?'checked':''}></div></div>
  <div class="card"><label class="f" style="margin-top:0">Цель, отжиманий подряд</label><input id="goal2" type="number" inputmode="numeric" value="${S.goal}"><button class="s" data-a="goal">Сохранить цель</button></div>
- <div class="card"><div style="font-weight:700;font-size:15px;margin-bottom:4px">Начало 7-дневного цикла</div><div class="m" style="font-size:12px;margin-bottom:12px;line-height:1.4">1, 3, 5 — отжимания · 2, 4 — пресс<br>6 — отдых · 7 — контрольный тест</div><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>
+ ${S.pg&&S.pg.classic.on?`<div class="card"><div style="font-weight:700;font-size:15px;margin-bottom:4px">Начало 7-дневного цикла</div><div class="m" style="font-size:12px;margin-bottom:12px;line-height:1.4">1, 3, 5 — отжимания · 2, 4 — пресс<br>6 — отдых · 7 — контрольный тест</div><input id="cs" type="date" value="${S.cs||fd()}"><button class="s" data-a="setcs">Сохранить дату</button><button class="s" data-a="cstoday">Сегодня — день 1</button></div>`:''}
  
  <div class="card">
   <div style="font-weight:700;font-size:15px;margin-bottom:4px">Напоминания (19:00 МСК)</div>
-  <div class="m" style="font-size:12px;margin-bottom:12px;line-height:1.4">Push-уведомление на заблокированный экран iPhone каждый день в 19:00 МСК</div>
+  <div class="m" style="font-size:12px;margin-bottom:12px;line-height:1.4">Push-уведомление на заблокированный экран iPhone в дни тренировок в 19:00 МСК</div>
   <button class="s" data-a="enablepush" style="margin-top:0">${S.pushSub?'✓ Напоминания включены (обновить)':'🔔 Включить напоминания'}</button>
   <button class="s" data-a="copysub" style="margin-top:8px">Скопировать подписку (push_sub.json)</button>
-  <div style="border-top:1px solid var(--b);margin:14px 0 10px"></div>
-  <div class="m" style="font-size:12px;margin-bottom:8px">Авто-синхронизация с GitHub (опционально):</div>
-  <label class="f" style="margin-top:0;font-size:11px">Репозиторий (username/repo)</label>
-  <input id="ghrepo" type="text" placeholder="например: 2dk-netizen/pushups" value="${S.ghRepo||''}">
-  <label class="f" style="margin-top:8px;font-size:11px">GitHub Token (с правами Contents: write)</label>
-  <input id="ghtoken" type="password" placeholder="ghp_..." value="${S.ghToken||''}">
-  <button class="s" data-a="savegh" style="margin-top:8px">Сохранить токен</button>
  </div>
 <div class="card"><button class="s" style="margin-top:0" data-a="backup">Резервная копия и восстановление</button><button class="r" data-a="reset">Сбросить весь прогресс</button></div>
  <div class="card"><div class="m">Версия приложения: ${VER}</div><div class="m" style="margin-top:8px">Картинки: <span id="imst">${imgInfo()}</span><br>Адрес: ${location.href.split("?")[0]}</div><button class="s" data-a="refresh">Обновить приложение</button></div>`)}
@@ -474,7 +505,7 @@ function setScreen(){
  const s=R.p.sets[R.k];if(!s)return R.p.abs?finishAbs():finish();
  if(s.ex)return absSet(s);
  R.n=0;root.className='run';
- const title=s.max?'Максимум':('Подход '+(R.k+1)+' из '+R.p.sets.length);
+ const title=s.name?(s.name+' · '+s.i+'/'+s.n):(s.max?'Максимум':('Подход '+(R.k+1)+' из '+R.p.sets.length));
  const hint=s.max?'Разомнись заранее. Отжимайся до техничного отказа, затем «Стоп»':'Цель: '+s.r+' повторений, с запасом';
  root.innerHTML=`<div class="v"><div class="top"><div><h1 style="font-size:22px">${title}</h1><div class="m">${hint}</div></div><button class="s" data-a="quit">✕</button></div>${sdots()}
  <div class="card figc" style="padding:6px;margin:12px 0 0"><div class="mf">${figSvg()}</div></div>
@@ -514,10 +545,10 @@ function finishAbs(){
 function upd(){const s=R.p.sets[R.k],cn=q('#cnt');if(!cn)return;cn.textContent=R.n;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop');
  setRing(s.max?R.n/Math.max(1,S.M||R.n||1)*100:R.n/s.r*100)}
 function hit(){const t=Date.now();if(t-R.last<450)return;R.last=t;R.n++;beep(660);upd();const s=R.p.sets[R.k];if(!s.max&&R.n>=s.r){beep(1100,.25);setTimeout(()=>endSet(R.n),350)}}
-function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();R.rt=R.p.rest;if(R.p.rest)rest();else{saveRun();setScreen()}}
+function endSet(v){R.res.push(v);R.k++;if(R.k>=R.p.sets.length)return finish();R.rt=(R.p.chest&&R.p.sets[R.k-1].cx!==R.p.sets[R.k].cx)?R.p.rest2:R.p.rest;if(R.rt||R.p.rest)rest();else{saveRun();setScreen()}}
 function rest(end){
  window.scrollTo(0,0);const nx=R.p.sets[R.k];root.className='run';let tot=R.rt||R.p.rest;
- const nl=nx.ex?EX[nx.ex].n+' · '+exLabel(nx.ex,nx.v):(nx.max?'максимум':nx.r+' повт.');
+ const nl=nx.ex?EX[nx.ex].n+' · '+exLabel(nx.ex,nx.v):(nx.name?nx.name+(nx.max?' · максимум':' · '+nx.r+' повт.'):(nx.max?'максимум':nx.r+' повт.'));
  R.end=end||Date.now()+tot*1000;saveRun();
  const left=()=>Math.max(0,Math.ceil((R.end-Date.now())/1000));
  tot=Math.max(tot,left());
@@ -528,16 +559,34 @@ function rest(end){
  const tick=()=>{const t=left();if(t<=0){clearInterval(timer);beep(1200,.3);go();return}if(t<=3&&t!==lastBeep){lastBeep=t;beep(700)}up()};
  clearInterval(timer);timer=setInterval(tick,250);tick()}
 function finish(){
+ if(R.p.chest)return finishChest();
  clearInterval(timer);unwake();clearRun();const sets=R.res,total=sum(sets),test=R.p.test,last=sets[sets.length-1];
  let msg='';const t=fd();
- if(test){const pb=bestMax(),prev=S.M;S.M=last;S.tests.push({d:t,m:last});S.logs.push({d:t,t:'test',sets,total,max:last});
+ if(test){const pb=bestMax(),prev=S.M;S.M=last;S.tests.push({d:t,m:last});S.logs.push({d:t,t:'test',sets,total,max:last,prev:chestOn()?snapCh():undefined});if(chestOn()){const b=[.5,.45,.4].map(f=>Math.max(1,Math.round(last*f)));S.ch.lv.reg=S.ch.lv.reg.map((v,i)=>Math.max(v,b[i]))}
   if(S.init){S.init=false;S.base=last;S.cs=add(t,1);msg='Стартовый уровень: '+last+' — «'+level(last)+'». Цикл начнётся завтра.'}
   else msg=last>prev?'Новый рекорд: '+last+' (+'+(last-prev)+'). Нагрузка следующей недели пересчитана.':last===prev?'Результат без изменений. Нагрузка прежняя.':'Ниже прошлого — нагрузка следующей недели скорректирована.';
   if(last>=S.goal)msg='ЦЕЛЬ ДОСТИГНУТА: '+last+'! Поставь новую цель в настройках.';
-  else{const cr=msList().filter(m=>pb<m&&last>=m);if(cr.length)msg+=' На дороге зажглась точка '+cr[cr.length-1]+'.'}}
+  else{const cr=msList().filter(m=>pb<m&&last>=m);if(cr.length)msg+=' На дороге зажглась точка '+cr[cr.length-1]+'.'}
+  if(chestOn()){const op=['arc','wide'].filter(k=>pb<CHU[k]&&last>=CHU[k]);if(op.length)msg+=' Открыто новое упражнение: '+op.map(k=>CHN[k]).join(', ')+'.'}}
  else{S.logs.push({d:t,t:'train',sets,total});const nx=nextSched(t,allDates());msg='Тренировка засчитана.'+(nx?' Следующая — '+lb(nx)+'.':'')}
  save();T='today';root.className='';
  root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><div class="card hero c" style="margin-top:30px"><span class="tag">Готово</span><div class="big">${total}</div><div class="m">повторений за тренировку</div><div class="pills" style="justify-content:center">${sets.map(v=>`<div class="pill">${v}</div>`).join('')}</div><div style="margin-top:14px">${msg}</div></div><button data-a="home">Отлично</button></div>`;
+ beep(1000,.3);confetti()}
+function finishChest(){
+ clearInterval(timer);unwake();clearRun();stopAnim();
+ const sets=R.p.sets,res=R.res,t=fd(),by={},ord=[],prev=snapCh(),F=S.ch.fails;
+ sets.forEach((s,j)=>{let b=by[s.cx];if(!b){b=by[s.cx]={k:s.cx,n:CHN[s.cx],vals:[],ok:true};ord.push(s.cx)}b.vals.push(res[j]);if(!s.max&&res[j]<s.r)b.ok=false});
+ const out=ord.map(k=>{const b=by[k];if(k==='wide')return Object.assign({},b,{next:null,note:'записан максимум'});
+  const L=S.ch.lv[k];let note='';
+  if(b.ok){F[k]=0;
+   if(k==='reg'){const cap=Math.max(bestMax(),1);S.ch.lv.reg=L.map(v=>Math.min(v+1,cap));note='цель выросла'}
+   else if(k==='arc'){S.ch.lv.arc=L.map(v=>Math.min(v+1,8));note='цель выросла'}
+   else{const mx=L.length>=3?12:8;let nl=L.map(v=>Math.min(v+1,mx));note='цель выросла';if(L.length<3&&nl.every(v=>v>=8)){nl.push(5);note='добавлен 3-й подход'}S.ch.lv[k]=nl}
+  }else{F[k]=(F[k]||0)+1;if(F[k]>=2){S.ch.lv[k]=L.map(v=>Math.max(3,v-1));F[k]=0;note='цель снижена'}else note='цель прежняя'}
+  return Object.assign({},b,{next:S.ch.lv[k],note})});
+ S.logs.push({d:t,t:'chest',sets:res.slice(),total:sum(res),ch:out.map(o=>({k:o.k,n:o.n,vals:o.vals})),prev});save();
+ const nx=nextSched(t,allDates());T='today';root.className='';
+ root.innerHTML=`<div class="v"><div class="hd"><div class="logo">ОТЖИМАНИЯ</div></div><div class="card hero" style="margin-top:20px"><span class="tag">Грудь · готово</span><div class="big sm">${sum(res)} повторений</div><div style="margin-top:10px">${out.map(o=>`<div class="row"><span>${o.n}<small>${o.vals.join(' · ')} · ${o.note}</small></span><b>${o.next?o.next.join(' · '):'MAX'}</b></div>`).join('')}</div><div class="m" style="margin-top:12px">Справа — цели на следующий раз.${nx?' Следующая тренировка — '+lb(nx)+'.':''}</div></div><button data-a="home">Отлично</button></div>`;
  beep(1000,.3);confetti()}
 function backup(){root.className='';root.innerHTML=`<div class="v"><div class="hd"><h1>Копия данных</h1></div><div class="card"><div class="m">Скопируй текст и сохрани в заметках. Для восстановления вставь его во второе поле.</div>
  <label class="f">Твои данные</label><textarea id="bk" rows="6">${JSON.stringify(S)}</textarea><button data-a="copy">Копировать</button>
@@ -607,7 +656,7 @@ const A={
      sett();return;
     }
    }
-   alert('✓ Разрешение получено! Теперь нажмите кнопку «Скопировать подписку» ниже и сохраните её в файл push_sub.json в вашем репозитории (или введите GitHub Token для авто-сохранения).');
+   alert('✓ Разрешение получено! Теперь нажмите кнопку «Скопировать подписку» ниже и сохраните её в файл push_sub.json в вашем репозитории .');
    sett();
   }catch(err){
    alert('Ошибка подписки: '+(err.message||err));
@@ -652,13 +701,14 @@ const A={
  editlastpush(){
   if(!S.logs||!S.logs.length){alert('История отжиманий пуста.');return}
   const last=S.logs[S.logs.length-1];
+  if(last.t==='chest'){if(confirm('Удалить последнюю тренировку «Грудь»? Цели вернутся к прежним.')){const rm=S.logs.pop();if(rm.prev){S.ch.lv=rm.prev.lv;S.ch.fails=rm.prev.fails}save();prog()}return}
   const cur=last.sets?last.sets.join(', '):(last.max||'');
   const ans=prompt('Последняя тренировка ('+lb(last.d)+'):\nТекущие подходы: '+cur+'\n\n• Введите исправленные повторения через запятую (например: '+cur+')\n• Или введите 0, чтобы удалить её и пройти заново:',cur);
   if(ans===null||ans==='')return;
   const str=ans.trim().toLowerCase();
   if(str==='0'||str==='del'||str==='удалить'){
    if(confirm('Точно удалить последнюю тренировку отжиманий? Её можно будет пройти заново.')){
-    const rm=S.logs.pop();
+    const rm=S.logs.pop();if(rm.prev&&S.ch){S.ch.lv=rm.prev.lv;S.ch.fails=rm.prev.fails}
     if(rm.t==='test'&&S.tests&&S.tests.length){
      S.tests.pop();
      S.M=S.tests.length?S.tests[S.tests.length-1].m:(S.base||0);
@@ -686,6 +736,9 @@ const A={
   }
  },
  speed(){SPD=SPD<1?1:.5;const b=q('#spd');if(b)b.textContent=SPD<1?'Обычная скорость':'Медленнее'},
+ pgchest(e){if(e.checked){if(!confirm('Включить «Грудь»? «Классика 200» и пресс будут отключены, история сохранится.'))return sett();S.pg.chest.on=true;S.pg.classic.on=false;S.pg.abs.on=false}else{if(!confirm('Выключить «Грудь» и вернуть «Классика 200»?'))return sett();S.pg.chest.on=false;S.pg.classic.on=true}save();sett()},
+ pgclassic(e){if(e.checked){if(!confirm('Включить «Классика 200»? «Грудь» будет отключена, история сохранится.'))return sett();S.pg.classic.on=true;S.pg.chest.on=false}else{if(!confirm('Выключить «Классика 200» и вернуть «Грудь»?'))return sett();S.pg.classic.on=false;S.pg.chest.on=true;S.pg.abs.on=false}save();sett()},
+ pgabs(e){if(e.checked&&!S.pg.classic.on){alert('Пресс сейчас доступен только вместе с «Классика 200».');return sett()}S.pg.abs.on=e.checked;save();sett()},
  nose(e){S.nose=e.checked;save()},mode(e){S.mode=e.checked?'mass':'reps';save()},
  goal(){S.goal=+q('#goal2').value||S.goal;save();T='prog';home()},
  setcs(){const v=q('#cs').value;if(v){S.cs=v;save();T='today';home()}},
@@ -693,7 +746,7 @@ const A={
  refresh(){location.href=location.pathname+'?v='+Date.now()},
  reset(){if(confirm('Удалить весь прогресс?')){S=null;clearRun();localStorage.removeItem(K);onboarding()}},
  copy(){const t=q('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}alert('Скопировано')},
- restore(){try{const d=JSON.parse(q('#rs').value);if(!d.logs||!d.tests)throw 0;if(!d.ab)d.ab={n:0,lv:{},log:[]};S=d;save();T='today';home()}catch(e){alert('Неверный формат')}}
+ restore(){try{const d=JSON.parse(q('#rs').value);if(!d.logs||!d.tests)throw 0;if(!d.ab)d.ab={n:0,lv:{},log:[]};S=d;ensurePG();save();T='today';home()}catch(e){alert('Неверный формат')}}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a](el)});
 preload();
